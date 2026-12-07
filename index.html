@@ -406,13 +406,13 @@ function viewHome(){
  const n=Object.keys(S.done).length;const prox=MISSOES.find(m=>!S.done[m.id]);
  const trilha=(id,nome,sub)=>`<section class="trilha"><h2>${nome}</h2><p>${sub}</p><div class="lista">${MISSOES.filter(m=>m.tr===id).map(m=>{const i=MISSOES.indexOf(m)+1;const f=S.done[m.id];return `<button class="missao ${f?'feita':''}" data-act="open" data-id="${m.id}"><span class="num">${ico(m.ic)}</span><span><b>${i}. ${m.t}</b><span class="r">${m.r} · ${m.min} min</span></span><span class="ck" aria-label="${f?'Missão feita':'Missão por fazer'}">${f?'✓':''}</span></button>`;}).join('')}</div></section>`;
  return hero+`<div class="wrap">
+ ${prefillOk()||!FORM.url?'<button class="btn sec" data-act="scale">Pesquisa: responder à escala</button>':`<a class="btn sec" href="${FORM.url}" target="_blank" rel="noopener">Pesquisa: responder à escala</a>`}
  <div class="card"><p class="eyebrow">Um presente para você</p><p style="margin:0;font-weight:700">Obrigado por participar da nossa pesquisa e contribuir com a ciência! Este laboratório é o nosso agradecimento. Escolha uma missão, no seu ritmo. Aqui ninguém é avaliado: a gente só aprende junto.</p></div>
  ${prox?`<button class="btn" data-act="open" data-id="${prox.id}">${n?'Continuar':'Começar'}: ${prox.t} ›</button>`:''}
  ${trilha('A','Trilha 1 · Mãos na tela','Para usar o celular e a internet com segurança.')}
  ${trilha('B','Trilha 2 · Olho aberto','Para saber o que é verdade, o que é golpe e o que é seu direito.')}
  <div class="card"><p class="eyebrow">Seus cajus</p><div class="cajus" role="img" aria-label="${n} de ${MISSOES.length} cajus colhidos">${MISSOES.map(m=>caju(!S.done[m.id])).join('')}</div><p style="margin:8px 0 0">${n} de ${MISSOES.length} missões feitas</p><p class="cordel"><small>Cordel do navegante</small>Navegante que é esperto<br>confere sempre o endereço,<br>não passa senha a ninguém<br>e pergunta desde o começo.</p></div>
  ${n===MISSOES.length?'<button class="btn" data-act="final">Ver o meu selo</button>':''}
- ${prefillOk()||!FORM.url?'<button class="btn sec" data-act="scale">Pesquisa: responder à escala</button>':`<a class="btn sec" href="${FORM.url}" target="_blank" rel="noopener">Pesquisa: responder à escala</a>`}
  <div class="dois" style="grid-template-columns:1fr"><button class="btn sec" data-act="glos">Palavras do mundo digital</button></div>
  <p class="rodape">Brinde de agradecimento a quem participou da pesquisa. Material educativo do PET-Saúde Digital, Unifor, GAT 2, Eixo 1, em parceria com a Secretaria Municipal de Saúde de Fortaleza. Não é um aplicativo oficial de saúde. O que você toca ou digita nas missões não é salvo nem enviado. A escala da pesquisa só é enviada se você tocar em Enviar no formulário.</p></div>`;
 }
