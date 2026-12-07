@@ -366,18 +366,23 @@ const GLOS=[['Aplicativo (app)','Programa que você instala no celular. Exemplo:
 const FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSdJGjcIfEApXLKsdEhojDvB-EHoQA2RhojVUG--k4lqTUHn3g/viewform',codigo:'569674939',itens:['1794189621','387295936','101961828','79241953','119314401','1155849499','1005936027']};
 const LIK=['Discordo totalmente','Discordo em parte','Não tenho certeza','Concordo em parte','Concordo totalmente'];
 const ITENS=['Eu sei que existem sites ou aplicativos com dicas de saúde.','Se eu precisar de um site ou aplicativo de saúde, sei onde procurá-lo.','Sei realizar uma busca eficaz por sites ou aplicativos de saúde.','Consigo utilizar a internet para responder às minhas próprias dúvidas de saúde.','Eu sei como usar as informações sobre saúde que encontro na internet para me ajudar.','Tenho capacidade para julgar se um site ou aplicativo de saúde é confiável ou não.','Tenho confiança suficiente para utilizar informações encontradas na internet quando preciso tomar uma decisão de saúde.'];
-const E={step:0,ans:[0,0,0,0,0,0,0],code:''};
+const ORIG={P:'PRES',W:'LINK'};
+const origemInicial=()=>{try{const h=location.hash;return h==='#presencial'?'P':h==='#link'?'W':'';}catch(e){return'';}};
+const E={step:0,ans:[0,0,0,0,0,0,0],code:'',orig:origemInicial()};
 const prefillOk=()=>!!FORM.url&&FORM.itens.every(Boolean);
 function formUrl(){if(!FORM.url)return'';const q=['usp=pp_url'];
- if(E.code&&FORM.codigo)q.push('entry.'+FORM.codigo+'='+encodeURIComponent(E.code));
+ const cod=ORIG[E.orig]+(E.code?'-'+E.code:'');
+  if(FORM.codigo)q.push('entry.'+FORM.codigo+'='+encodeURIComponent(cod));
+  if(FORM.origem&&E.orig)q.push('entry.'+FORM.origem+'='+encodeURIComponent(E.orig==='P'?'Presencial':'Link público'));
  E.ans.forEach((v,i)=>{if(v&&FORM.itens[i])q.push('entry.'+FORM.itens[i]+'='+encodeURIComponent(LIK[v-1]));});
  return FORM.url+(FORM.url.includes('?')?'&':'?')+q.join('&');}
 function viewScale(){
  const st=E.step;let corpo='',navE='',navD='';
  if(st===0){
   corpo=`<div class="card" id="leitura"><p class="eyebrow step">Pesquisa</p><h2 class="q">Sua opinião vale muito</h2><p>Vamos fazer 7 perguntas sobre o que você acha de usar a internet para cuidar da saúde. Não é prova. Não existe resposta certa.</p><ul class="lista-p"><li>Você só responde se quiser.</li><li>Suas respostas só são enviadas se você tocar em <b>Enviar</b> no formulário, depois de ler o Termo de Consentimento.</li><li>Este site, sozinho, não envia nada.</li></ul>
+  <p class="eyebrow" style="margin-top:16px">Como você chegou aqui?</p><div class="opts" role="radiogroup" aria-label="Como você chegou aqui"><button class="opt ${E.orig==='P'?'sel':''}" role="radio" aria-checked="${E.orig==='P'}" data-act="e-orig" data-v="P">Estou numa atividade presencial, com a equipe</button><button class="opt ${E.orig==='W'?'sel':''}" role="radio" aria-checked="${E.orig==='W'}" data-act="e-orig" data-v="W">Entrei por um link ou pela internet</button></div>
   <div class="eq"><p class="eyebrow">Opcional</p><label for="e-code">Código do participante (só se a equipe lhe deu um)</label><input class="in-t" id="e-code" maxlength="8" autocomplete="off" inputmode="text" value="${E.code}"></div></div>`;
-  navE='Agora não';navD='<button class="btn" data-act="e-next">Quero responder ›</button>';
+  navE='Agora não';navD=`<button class="btn" id="enext" data-act="e-next" ${E.orig?'':'disabled'}>Quero responder ›</button>`;
  }else if(st<=7){
   const i=st-1;
   corpo=`<div class="card" id="leitura"><p class="eyebrow step">Pergunta ${st} de 7</p><h2 class="q">${ITENS[i]}</h2><p class="sub">Escolha a resposta que mais combina com você neste momento.</p><div class="opts" role="radiogroup" aria-label="Respostas">${LIK.map((l,k)=>`<button class="opt ${E.ans[i]===k+1?'sel':''}" role="radio" aria-checked="${E.ans[i]===k+1}" data-act="e-pick" data-v="${k+1}">${k+1} · ${l}</button>`).join('')}</div></div>`;
@@ -454,10 +459,11 @@ tela.onclick=e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return
  if(a==='scale'){E.step=0;go('scale');}
  if(a==='e-next'){E.step=Math.min(8,E.step+1);scaleShow();}
  if(a==='e-back'){if(E.step>0){E.step--;scaleShow();}else go('home');}
+ if(a==='e-orig'){E.orig=b.dataset.v;scaleShow(true);}
  if(a==='e-pick'){E.ans[E.step-1]=+b.dataset.v;scaleShow(true);}
  if(a==='e-goto'){E.step=+b.dataset.i+1;scaleShow();}
  if(a==='glos')go('glos');if(a==='final')go('final');
- if(a==='reset'){S.done={};S.stats={};S.mid=null;E.step=0;E.ans=[0,0,0,0,0,0,0];E.code='';go('home');}
+ if(a==='reset'){S.done={};S.stats={};S.mid=null;E.step=0;E.ans=[0,0,0,0,0,0,0];E.code='';E.orig=origemInicial();go('home');}
  if(a==='back'){if(S.step>0){S.step--;stopSay();viewMission();try{window.scrollTo(0,0);}catch(err){}}else go('home');}
  if(a==='next'){const m=M(S.mid);stopSay();if(S.step<m.steps.length-1){S.step++;viewMission();try{window.scrollTo(0,0);}catch(err){}}else{S.done[m.id]=true;go('mdone');}}};
 tela.addEventListener('input',e=>{if(e.target.id==='e-code'){const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);E.code=v;if(e.target.value!==v)e.target.value=v;}});
