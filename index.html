@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Navegante Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Ideia: papel de cordel e xilogravura. Contorno grosso de tinta, sombra dura, faixa azul-mar com jangada e sol. Uma ação por tela, letra grande, áudio. */
+:root{--fundo:#E6F1EE;--papel:#FFFDF6;--tinta:#10233B;--suave:#41566B;--linha:#10233B;--mar:#0B6E8A;--mar-t:#0B6E8A;--on-mar:#fff;--sol:#FFB703;--on-sol:#10233B;--caju:#D9481C;--coqueiro:#1B7F46;--alerta:#B3261E;--fonte-t:'Alfa Slab One',Georgia,serif;--fonte:'Atkinson Hyperlegible',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fundo:#0B1620;--papel:#13283A;--tinta:#F5F0E1;--suave:#B8C7D6;--linha:#E9E2CF;--mar-t:#6CCBE6;--caju:#FF8A5B;--coqueiro:#5DD38C;--alerta:#FF8A80;color-scheme:dark}}
+:root[data-theme="dark"]{--fundo:#0B1620;--papel:#13283A;--tinta:#F5F0E1;--suave:#B8C7D6;--linha:#E9E2CF;--mar-t:#6CCBE6;--caju:#FF8A5B;--coqueiro:#5DD38C;--alerta:#FF8A80;color-scheme:dark}
+html.hc.hc{--fundo:#000;--papel:#000;--tinta:#fff;--suave:#fff;--linha:#fff;--mar:#000;--mar-t:#7FE3FF;--on-mar:#FFD60A;--sol:#FFD60A;--caju:#FF9E7A;--coqueiro:#6CF0A0;--alerta:#FF9E9E;color-scheme:dark}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:400 1.2rem/1.5 var(--fonte);-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+*{box-sizing:border-box}
+:focus-visible{outline:4px solid var(--caju);outline-offset:3px}
+button{font-family:inherit}
+h1,h2,h3{text-wrap:balance;margin:0}
+.topbar{position:sticky;top:0;z-index:20;background:var(--mar);color:var(--on-mar);border-bottom:3px solid var(--linha)}
+.topbar .in{max-width:700px;margin:0 auto;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.marca{margin-right:auto;display:flex;gap:8px;align-items:center;background:none;border:0;color:inherit;cursor:pointer;padding:4px 6px;font:400 1.15rem var(--fonte-t)}
+.tbtn{min-height:48px;min-width:48px;padding:0 12px;border:3px solid var(--linha);background:var(--papel);color:var(--tinta);border-radius:12px;font:700 16px var(--fonte);cursor:pointer;box-shadow:3px 3px 0 var(--linha)}
+@media (max-width:480px){.marca{display:none}.topbar .in{flex-wrap:nowrap;gap:6px}.tbtn{flex:1;padding:0 4px;font-size:15px;white-space:nowrap}}
+.nav .btn{white-space:nowrap;padding:12px 10px}
+.tbtn[aria-pressed="true"]{background:var(--sol);color:var(--on-sol)}
+.wrap{max-width:700px;margin:0 auto;padding:20px 16px 130px;display:flex;flex-direction:column;gap:20px}
+.card{background:var(--papel);border:3px solid var(--linha);border-radius:16px;box-shadow:5px 5px 0 var(--linha);padding:20px}
+.eyebrow{margin:0 0 6px;font:700 .85rem var(--fonte);letter-spacing:.06em;text-transform:uppercase;color:var(--mar-t)}
+.eyebrow.step{text-transform:none;letter-spacing:0;font-size:1rem}
+.q{font:400 1.55rem/1.25 var(--fonte-t);margin-bottom:12px}
+.btn{min-height:60px;padding:12px 22px;border:3px solid var(--linha);border-radius:14px;background:var(--sol);color:var(--on-sol);font:700 1.15rem var(--fonte);cursor:pointer;box-shadow:4px 4px 0 var(--linha);transition:transform .08s}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--linha)}
+.btn.sec{background:var(--papel);color:var(--tinta)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.link{background:none;border:0;color:var(--mar-t);font:700 1.05rem var(--fonte);cursor:pointer;text-decoration:underline;padding:10px 4px;min-height:48px}
+.cordel{margin:14px 0 0;padding:6px 0 6px 16px;border-left:8px solid var(--sol);font:italic 700 1.1rem/1.5 var(--fonte)}
+.cordel small{display:block;font:700 .8rem var(--fonte);letter-spacing:.06em;text-transform:uppercase;color:var(--mar-t);font-style:normal;margin-bottom:4px}
+.ico{width:34px;height:34px;flex:none}
+.fb{margin-top:14px;border-radius:12px;padding:0;scroll-margin-bottom:130px}
+.fb.ok,.fb.mid,.fb.bad{padding:14px 16px;border:3px solid var(--linha)}
+.fb.ok{background:color-mix(in srgb,var(--coqueiro) 22%,var(--papel))}
+.fb.mid{background:color-mix(in srgb,var(--sol) 30%,var(--papel))}
+.fb.bad{background:color-mix(in srgb,var(--alerta) 20%,var(--papel))}
+.fb .btn{margin-top:12px;width:100%}
+.opts{display:grid;gap:12px;margin-top:14px}
+.opts.row2{grid-template-columns:1fr 1fr}.opts.row3{grid-template-columns:1fr}
+.opt{min-height:64px;text-align:left;padding:12px 16px;border:3px solid var(--linha);border-radius:14px;background:var(--papel);color:var(--tinta);font:700 1.1rem/1.35 var(--fonte);cursor:pointer;box-shadow:4px 4px 0 var(--linha)}
+.opts.row2 .opt{text-align:center}
+.opt.ok{background:color-mix(in srgb,var(--coqueiro) 25%,var(--papel))}.opt.bad{background:color-mix(in srgb,var(--alerta) 22%,var(--papel))}.opt.mid{background:color-mix(in srgb,var(--sol) 35%,var(--papel))}
+.opt.right{outline:5px solid var(--coqueiro);outline-offset:2px}.opt.miss{opacity:.7;border-style:dashed;box-shadow:none}.opt.right::after{content:" ✓"}
+.opt:disabled{cursor:default;box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.chip{min-height:52px;padding:8px 16px;border:3px solid var(--linha);border-radius:30px;background:var(--papel);color:var(--tinta);font:700 1rem var(--fonte);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--sol);color:var(--on-sol)}.chip.miss{border-style:dashed;opacity:.7}.chip.hit{background:color-mix(in srgb,var(--coqueiro) 30%,var(--papel))}
+.tarefa{font-weight:700;background:color-mix(in srgb,var(--sol) 35%,var(--papel));border:3px solid var(--linha);border-radius:12px;padding:10px 14px;margin:0 0 14px}
+.item{margin:10px 0}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dots{display:flex;gap:8px}.dots i{width:16px;height:16px;border-radius:50%;border:3px solid var(--linha);background:var(--papel)}.dots i.on{background:var(--sol)}.dots i.now{background:var(--mar-t)}
+.nav{position:sticky;bottom:0;z-index:15;background:var(--fundo);border-top:3px solid var(--linha)}
+.nav .in{max-width:700px;margin:0 auto;padding:10px 16px;display:grid;grid-template-columns:1fr 1.7fr;gap:12px}
+.hero{background:var(--mar);color:var(--on-mar);border-bottom:3px solid var(--linha);overflow:hidden}
+.hero .in{max-width:700px;margin:0 auto;padding:22px 16px 0}
+.hero h1{font:400 2.5rem/1.05 var(--fonte-t)}
+.hero p{margin:10px 0 0;max-width:30ch;font-weight:700}
+.hero svg{display:block;width:100%;height:auto;margin-top:6px}
+.cajus{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.cajus svg{width:30px;height:30px}.cajus .off{opacity:.25;filter:grayscale(1)}
+.trilha h2{font:400 1.45rem/1.2 var(--fonte-t);margin-bottom:4px}.trilha>p{margin:0 0 12px;color:var(--suave)}
+.lista{display:grid;gap:14px}
+.missao{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;border:3px solid var(--linha);border-radius:16px;background:var(--papel);color:var(--tinta);box-shadow:5px 5px 0 var(--linha);cursor:pointer;font:inherit}
+.missao .num{width:62px;height:62px;border-radius:50%;border:3px solid var(--linha);background:var(--sol);color:var(--on-sol);display:grid;place-items:center}
+.missao b{display:block;font:400 1.2rem/1.2 var(--fonte-t)}.missao span.r{display:block;color:var(--suave);font-size:1rem;margin-top:2px}
+.missao .ck{width:34px;height:34px;border-radius:50%;border:3px solid var(--linha);display:grid;place-items:center;font-weight:700;background:var(--papel)}
+.missao.feita .ck{background:var(--coqueiro);color:#fff}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rodape{font-size:.95rem;color:var(--suave);text-align:center;padding:0 6px}
+.phone{max-width:330px;margin:12px auto 0;border:4px solid #10233B;border-radius:30px;background:#FBFBF7;color:#10233B;padding:16px;min-height:300px;box-shadow:6px 6px 0 var(--linha)}
+.phone.lock{background:linear-gradient(160deg,#0B6E8A,#10233B);color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:space-between}
+.clock{font:400 3.2rem var(--fonte-t);margin-top:20px}
+.slide{position:relative;margin:30px 4px 10px}
+.slide input{width:100%;height:60px;-webkit-appearance:none;appearance:none;background:rgba(255,255,255,.25);border-radius:40px;border:3px solid #fff;margin:0}
+.slide input::-webkit-slider-thumb{-webkit-appearance:none;width:54px;height:54px;border-radius:50%;background:#FFB703;border:3px solid #10233B;cursor:grab}
+.slide input::-moz-range-thumb{width:48px;height:48px;border-radius:50%;background:#FFB703;border:3px solid #10233B}
+.slide .hint{display:block;margin-top:8px;font-weight:700}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.appb{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:92px;padding:10px 4px;border:3px solid #10233B;border-radius:18px;background:#fff;color:#10233B;font:700 .85rem/1.15 var(--fonte);cursor:pointer}.appb em{font-style:normal;font-size:2rem}
+.prev{padding:16px;border:3px dashed #10233B;border-radius:12px;background:#fff;text-align:center;margin:10px 0;line-height:1.3}
+.ctrl{display:flex;gap:12px;justify-content:center;margin-top:10px}
+.apptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.selo{background:#E85D2F;color:#fff;font:700 .75rem var(--fonte);padding:3px 8px;border-radius:20px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{min-height:104px;border:3px solid #10233B;border-radius:16px;background:#fff;color:#10233B;font:700 .95rem/1.2 var(--fonte);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:8px}
+.tile{font-size:1rem}.tile.main{background:#FFB703}.tile em{font-style:normal;font-size:2rem;line-height:1}.tile:not(.main){font-size:.9rem}
+.lin{display:block;width:100%;text-align:left;min-height:58px;border:3px solid #10233B;border-radius:12px;background:#fff;color:#10233B;font:700 1rem/1.3 var(--fonte);padding:8px 12px;margin-top:10px;cursor:pointer}
+.sub{margin:6px 0 0;font-size:.95rem}
+.kbfield{border:3px solid #10233B;border-radius:12px;background:#fff;min-height:58px;padding:10px 14px;font:700 1.5rem var(--fonte);letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.kbfield .cur{width:3px;height:1.6rem;background:#E85D2F;animation:pisca 1s steps(2) infinite}
+@keyframes pisca{50%{opacity:0}}
+.kb{display:grid;gap:6px;margin-top:12px}.kb .r{display:flex;gap:5px;justify-content:center}
+.key{flex:1;min-width:0;height:52px;border:2px solid #10233B;border-radius:8px;background:#fff;color:#10233B;font:700 1.15rem var(--fonte);cursor:pointer;padding:0}
+.key.next{background:#FFB703;animation:pulsa .9s ease-in-out infinite}.key.wide{flex:2}
+@keyframes pulsa{50%{box-shadow:0 0 0 5px #E85D2F}}
+.res{background:#fff;color:#10233B;border:3px solid #10233B;border-radius:12px;padding:12px;margin:10px 0}
+.res small{display:block;color:#41566B}.res b{display:block;font-size:1.05rem;color:#0B4F8A}.res .ad{display:inline-block;background:#10233B;color:#fff;font:700 .75rem var(--fonte);padding:1px 7px;border-radius:5px;margin-right:6px}
+.zap{background:#E3F4D7;color:#10233B;border:3px solid #10233B;border-radius:4px 18px 18px 18px;padding:12px 14px}.zap .de{font:700 .85rem var(--fonte);color:#41566B;margin-bottom:4px}
+.pagina{background:#fff;color:#10233B;border:3px solid #10233B;border-radius:12px;padding:12px 14px;margin:12px 0}
+.pagina .url{font:700 .85rem var(--fonte);background:#EEF2F5;border-radius:20px;padding:4px 12px;margin-bottom:8px;overflow-wrap:anywhere}
+.pagina h3{font:400 1.15rem/1.2 var(--fonte-t)}.pagina p{margin:6px 0}.pagina small{color:#41566B}
+.pagina .fake{background:#D9481C;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:700 1rem var(--fonte)}
+.pagina .rot{display:inline-block;background:#10233B;color:#fff;font:700 .75rem var(--fonte);padding:2px 8px;border-radius:5px;margin-bottom:6px}
+.qr{width:150px;height:150px;border:3px solid #10233B;display:block;margin:8px auto}
+.passos{counter-reset:p;list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.passos li{counter-increment:p;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.passos li::before{content:counter(p);width:44px;height:44px;border-radius:50%;border:3px solid var(--linha);background:var(--sol);color:var(--on-sol);display:grid;place-items:center;font:400 1.2rem var(--fonte-t)}
+details{border:3px solid var(--linha);border-radius:12px;background:var(--papel);margin-top:10px}
+summary{min-height:56px;padding:12px 16px;font:700 1.15rem var(--fonte);cursor:pointer;display:flex;align-items:center}
+details p{margin:0;padding:0 16px 14px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{border:2px solid var(--linha);padding:8px;text-align:left;vertical-align:top}
+.rolar{overflow-x:auto}
+.selo-final{width:190px;height:190px;margin:0 auto;display:block}
+.centro{text-align:center}
+.lista-p{padding-left:1.2rem;margin:8px 0}.lista-p li{margin:6px 0}
+</style>
+<noscript><p style="padding:20px">Este laboratório precisa de JavaScript ligado para funcionar.</p></noscript>
+<div id="app">
+  <header class="topbar"><div class="in" id="barra"></div></header>
+  <main id="tela" tabindex="-1"></main>
+</div>
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const ICONS={
+ phone:'<rect x="14" y="5" width="20" height="38" rx="4"/><line x1="21" y1="37" x2="27" y2="37"/>',
+ search:'<circle cx="21" cy="21" r="11"/><line x1="29.5" y1="29.5" x2="41" y2="41"/>',
+ heart:'<path d="M24 41C10 30 6 22 6 16a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 6-4 14-18 25z"/>',
+ qr:'<rect x="6" y="6" width="14" height="14" rx="2"/><rect x="28" y="6" width="14" height="14" rx="2"/><rect x="6" y="28" width="14" height="14" rx="2"/><path d="M28 28h6v6h-6zM38 38h4v4h-4zM36 30h6"/>',
+ bubble:'<path d="M8 10h32v22H22l-8 8v-8H8z"/><path d="M20 18a4 4 0 1 1 5 4c-1 1-1 2-1 3"/><path d="M24 28.5v.5"/>',
+ eye:'<path d="M4 24C10 14 18 10 24 10s14 4 20 14c-6 10-14 14-20 14S10 34 4 24z"/><circle cx="24" cy="24" r="6"/>',
+ shield:'<path d="M24 5l16 6v12c0 10-7 17-16 20C15 40 8 33 8 23V11z"/><path d="M17 24l5 5 9-10"/>',
+ lock:'<rect x="10" y="21" width="28" height="20" rx="3"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/><circle cx="24" cy="31" r="2.5"/>'
+};
+const ico=k=>`<svg class="ico" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
+const caju=(off)=>`<svg viewBox="0 0 48 48" class="${off?'off':''}" aria-hidden="true"><path d="M24 12c9 0 15 6 15 15s-6 15-15 15S9 36 9 27s6-15 15-15z" fill="#E85D2F" stroke="#10233B" stroke-width="3"/><path d="M26 10c3-6 10-7 14-3-1 5-7 8-14 3z" fill="#10233B"/><path d="M18 22c2-3 5-4 8-4" stroke="#FFB703" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`;
+
+/* ---------- estado ---------- */
+const S={screen:'home',mid:null,step:0,done:{},stats:{},size:0,hc:false,stepDone:false};
+const SIZES=[100,115,130,150];
+const tela=$('#tela'),barra=$('#barra');
+const falaOK='speechSynthesis' in window;
+function say(t){try{if(!falaOK)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/pt[-_]BR/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+function stopSay(){try{if(falaOK)speechSynthesis.cancel();}catch(e){}}
+function fbox(kind,html){const f=$('#fb');if(!f)return;f.className='fb '+kind;f.innerHTML=html;try{f.scrollIntoView({block:'center'});}catch(e){}}
+function setDone(v){S.stepDone=v;const p=$('#prox');if(p)p.disabled=!v;}
+function track(ok){const s=S.stats[S.mid]||(S.stats[S.mid]={n:0,ok:0});s.n++;if(ok)s.ok++;}
+const M=id=>MISSOES.find(m=>m.id===id);
+
+/* ---------- componentes de atividade ---------- */
+const R={};
+R.learn=st=>({html:`${st.eb?`<p class="eyebrow">${st.eb}</p>`:''}<h2 class="q">${st.title}</h2>${st.body}${st.cordel?`<p class="cordel"><small>Cordel</small>${st.cordel}</p>`:''}`,init(){setDone(true);}});
+
+R.quiz=st=>({html:`<h2 class="q">${st.q}</h2>${st.ctx||''}<div class="opts" role="group" aria-label="Respostas">${st.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.t}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div>`,
+ init(el){let first=true;
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+   const o=st.opts[+b.dataset.i];
+   if(first){track(!!o.ok);first=false;}
+   if(o.ok){el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;});b.classList.add('right');fbox('ok',`<b>Isso mesmo!</b> ${o.fb||''} ${st.exp||''}`);setDone(true);}
+   else{b.classList.add('miss');b.disabled=true;fbox('mid',`<b>Quase!</b> ${o.fb||''} Tente outra resposta.`);}
+  });}});
+
+R.multi=st=>({html:`<h2 class="q">${st.q}</h2>${st.ctx||''}<div class="chips" role="group">${st.opts.map((o,i)=>`<button class="chip" aria-pressed="false" data-i="${i}">${o.t}</button>`).join('')}</div><button class="btn" id="ck">Conferir</button><div class="fb" id="fb" aria-live="polite"></div>`,
+ init(el){let tries=0;const chips=[...el.querySelectorAll('.chip')];
+  chips.forEach(c=>c.onclick=()=>{c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true');c.classList.remove('miss','hit');});
+  $('#ck',el).onclick=()=>{tries++;let acertos=0,erros=0;const total=st.opts.filter(o=>o.ok).length;
+   chips.forEach(c=>{const o=st.opts[+c.dataset.i];const on=c.getAttribute('aria-pressed')==='true';if(on&&o.ok){acertos++;c.classList.add('hit');}else if(on&&!o.ok){erros++;c.classList.add('miss');}});
+   const perfeito=acertos===total&&erros===0;
+   if(tries===1)track(perfeito);
+   if(perfeito){fbox('ok',`<b>Muito bem!</b> Você achou as ${total} pistas. ${st.exp}`);setDone(true);}
+   else if(tries>=2){chips.forEach(c=>{const o=st.opts[+c.dataset.i];c.classList.remove('miss','hit');if(o.ok)c.classList.add('hit');c.setAttribute('aria-pressed',o.ok);});fbox('mid',`<b>Sem problema!</b> As pistas certas estão marcadas em verde. ${st.exp}`);setDone(true);}
+   else fbox('mid',`<b>Quase!</b> Você achou ${acertos} de ${total} pistas${erros?` e marcou ${erros} que não é pista`:''}. As marcações com borda tracejada estão erradas. Tente de novo.`);
+  };}});
+
+R.cards=st=>({html:`<h2 class="q">${st.title}</h2><p>${st.intro}</p><div id="cz"></div>`,
+ init(el){let i=0;const z=$('#cz',el);
+  const show=()=>{const it=st.items[i];
+   z.innerHTML=`<p class="eyebrow">${st.unit} ${i+1} de ${st.items.length}</p><div class="item">${it.ctx}</div><div class="opts row${st.labels.length}" role="group">${st.labels.map(l=>`<button class="opt ${l.c}" data-k="${l.k}">${l.t}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div>`;
+   z.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const ok=b.dataset.k===it.a;track(ok);
+    z.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.k===it.a)x.classList.add('right');else if(x===b)x.classList.add('miss');});
+    const last=i===st.items.length-1;const lab=st.labels.find(l=>l.k===it.a).t;
+    fbox(ok?'ok':'mid',`<b>${ok?'Isso mesmo!':'Quase!'}</b> ${ok?'':`O certo era: <b>${lab}</b>. `}${it.fb}<button class="btn" id="cn">${last?'Terminar':'Próxima'}</button>`);
+    const cn=$('#cn');cn.onclick=()=>{if(last){z.innerHTML=st.end;setDone(true);try{z.scrollIntoView({block:'start'});}catch(e){}}else{i++;show();}};cn.focus();
+   });};
+  show();}});
+
+R.unlock=()=>({html:`<h2 class="q">Desbloqueie o celular</h2><p class="tarefa">Ponha o dedo na bolinha amarela e deslize devagar para a direita.</p><div class="phone lock"><div><div class="clock">09:41</div><div>Bom dia!</div></div><div class="slide"><input id="sl" type="range" min="0" max="100" value="0" aria-label="Deslize para a direita para desbloquear"><span class="hint">Deslize para a direita ➜</span></div></div><div class="fb" id="fb" aria-live="polite"></div>`,
+ init(el){const sl=$('#sl',el);
+  sl.oninput=()=>{if(+sl.value>=96){sl.disabled=true;sl.value=100;fbox('ok','<b>Muito bem!</b> O celular abriu. No celular de verdade, deslizar o dedo também serve para rolar a tela para cima e para baixo.');setDone(true);}};
+  sl.onchange=()=>{if(!S.stepDone)sl.value=0;};}});
+
+R.icons=()=>{const apps=[['tel','Telefone','📞'],['msg','Mensagens','💬'],['cam','Câmera','📷'],['rel','Relógio','⏰'],['cfg','Configurações','⚙️'],['sau','Saúde (treino)','❤️']];
+ const tasks=[['Toque no ícone para <b>ligar</b> para alguém.','tel'],['Agora toque no ícone para <b>tirar uma foto</b>.','cam'],['Por fim, toque no ícone para <b>mudar o tamanho da letra</b>.','cfg']];
+ return{html:`<h2 class="q">Qual é qual?</h2><p class="tarefa" id="tarefa"></p><div class="phone"><div class="apps">${apps.map(a=>`<button class="appb" data-k="${a[0]}"><em>${a[2]}</em>${a[1]}</button>`).join('')}</div></div><div class="fb" id="fb" aria-live="polite"></div>`,
+ init(el){let i=0;const t=$('#tarefa',el);const put=()=>{t.innerHTML=`Desafio ${i+1} de 3: ${tasks[i][0]}`;};put();
+  el.querySelectorAll('.appb').forEach(b=>b.onclick=()=>{
+   if(S.stepDone)return;
+   if(b.dataset.k===tasks[i][1]){i++;if(i===3){t.innerHTML='Três de três!';fbox('ok','<b>Muito bem!</b> Você já sabe achar os ícones principais. Cada celular muda um pouquinho, mas as figuras costumam ser parecidas.');setDone(true);}else{fbox('ok','<b>Certo!</b> Vamos ao próximo.');setTimeout(()=>{if(!S.stepDone){put();fbox('','');$('#fb').className='fb';}},900);}}
+   else fbox('mid',`<b>Quase!</b> Esse é o ícone de <b>${b.textContent.trim()}</b>. Tente outro, sem pressa.`);
+  });}};};
+
+R.font=()=>({html:`<h2 class="q">Aumente a letra</h2><p class="tarefa">Toque em <b>A+</b> até a letra ficar bem grande.</p><div class="phone"><div class="prev" id="pv">Consulta amanhã às 8h. Leve seu cartão do SUS.</div><p class="sub centro" id="nv"></p><div class="ctrl"><button class="btn sec" id="mn" aria-label="Diminuir a letra">A−</button><button class="btn" id="mx" aria-label="Aumentar a letra">A+</button></div></div><div class="fb" id="fb" aria-live="polite"></div>`,
+ init(el){let l=0;const tam=[.9,1.15,1.5,2],nm=['pequena','média','grande','bem grande'];const pv=$('#pv',el),nv=$('#nv',el);
+  const up=()=>{pv.style.fontSize=tam[l]+'rem';nv.textContent='Letra '+nm[l];if(l>=2&&!S.stepDone){fbox('ok','<b>Muito bem!</b> Agora dá para ler sem esforço. No celular de verdade, esse ajuste fica em <b>Configurações</b>, em uma opção de tela ou acessibilidade. O caminho muda de celular para celular, então peça ajuda à equipe para achar no seu.');setDone(true);}};
+  $('#mx',el).onclick=()=>{l=Math.min(3,l+1);up();};$('#mn',el).onclick=()=>{l=Math.max(0,l-1);up();};up();}});
+
+R.keyboard=()=>{const alvo='VACINA';const rows=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];
+ return{html:`<h2 class="q">Escreva uma palavra</h2><p class="tarefa">Digite a palavra <b>VACINA</b>. A tecla amarela mostra qual é a próxima.</p><div class="phone"><div class="kbfield" id="cp" aria-live="polite"></div><div class="kb" id="kb"></div><button class="btn" id="bs" style="width:100%;margin-top:12px" disabled>🔎 Buscar</button></div><div class="fb" id="fb" aria-live="polite"></div>`,
+ init(el){let v='';const cp=$('#cp',el),kb=$('#kb',el),bs=$('#bs',el);
+  const draw=()=>{const prox=alvo.startsWith(v)?alvo[v.length]:'⌫';cp.innerHTML=`<span>${v||'<span style="opacity:.45">escreva aqui</span>'}</span><i class="cur"></i>`;
+   kb.innerHTML=rows.map((r,ri)=>`<div class="r">${[...r].map(c=>`<button class="key ${c===prox?'next':''}" data-c="${c}">${c}</button>`).join('')}${ri===2?`<button class="key wide ${prox==='⌫'?'next':''}" data-c="⌫" aria-label="Apagar">⌫</button>`:''}</div>`).join('');
+   bs.disabled=v!==alvo;};
+  kb.onclick=e=>{const b=e.target.closest('.key');if(!b)return;const c=b.dataset.c;if(c==='⌫')v=v.slice(0,-1);else if(v.length<12)v+=c;draw();};
+  bs.onclick=()=>{fbox('ok','<b>Muito bem!</b> Foi assim que a busca começou. Dica: no celular de verdade, quase sempre há um microfone 🎤 ao lado da barra. Você pode <b>falar</b> a palavra em vez de digitar.');setDone(true);};
+  draw();}};};
+
+R.agenda=()=>({html:`<h2 class="q">Marque uma consulta</h2><p class="tarefa" id="tarefa"></p><div class="phone" id="ap"></div><div class="fb" id="fb" aria-live="polite"></div>`,
+ init(el){let ph='home',tipo='',dia='';
+  const T={home:'Toque em <b>Agendar consulta</b>.',tipo:'Escolha o tipo de atendimento. Toque em <b>Clínico geral</b>.',data:'Escolha um dia e horário que seja bom para você.',conf:'Confira e toque em <b>Confirmar</b>.',ok:'Pronto! Consulta marcada.'};
+  const top='<div class="apptop"><b>Saúde Fácil</b><span class="selo">TREINO</span></div><p class="sub">Aplicativo de mentira, só para aprender. Não é o app oficial.</p>';
+  const ap=$('#ap',el);
+  const draw=()=>{$('#tarefa',el).innerHTML=T[ph];
+   if(ph==='home')ap.innerHTML=top+`<div class="tiles"><button class="tile main" data-g="tipo"><em>📅</em><span>Agendar consulta</span></button><button class="tile" data-h="1"><em>🧪</em><span>Meus exames</span></button><button class="tile" data-h="1"><em>💉</em><span>Vacinas</span></button><button class="tile" data-h="1"><em>🔔</em><span>Lembretes</span></button></div>`;
+   if(ph==='tipo')ap.innerHTML=top+['Clínico geral','Dentista','Enfermagem'].map(t=>`<button class="lin" data-t="${t}">${t}</button>`).join('');
+   if(ph==='data')ap.innerHTML=top+['Amanhã, 8h','Quinta, 9h30','Sexta, 14h'].map(t=>`<button class="lin" data-d="${t}">📅 ${t}</button>`).join('');
+   if(ph==='conf')ap.innerHTML=top+`<div class="res"><b>${tipo}</b><small>${dia}</small><small>Unidade de saúde (exemplo)</small></div><button class="lin" data-c="1" style="background:#FFB703;text-align:center">Confirmar</button><button class="lin" data-g="home" style="text-align:center">Voltar ao início</button>`;
+   if(ph==='ok')ap.innerHTML=top+`<div class="res"><b>✅ Consulta marcada</b><small>${tipo} · ${dia}</small><small>Código de exemplo: TREINO-123</small></div>`;
+  };
+  ap.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.h){fbox('mid','Nesta atividade vamos usar <b>Agendar consulta</b>. Os outros botões ficam para depois.');return;}
+   if(b.dataset.g){ph=b.dataset.g;}
+   if(b.dataset.t){tipo=b.dataset.t;ph='data';}
+   if(b.dataset.d){dia=b.dataset.d;ph='conf';}
+   if(b.dataset.c){ph='ok';draw();fbox('ok','<b>Muito bem!</b> Depois de marcar, guarde o comprovante: anote o dia e a hora ou tire uma foto da tela (print). A equipe da unidade pode mostrar como tirar o print no seu celular.');setDone(true);return;}
+   draw();};
+  draw();}});
+
+R.exames=()=>({html:`<h2 class="q">Veja um exame</h2><p class="tarefa" id="tarefa">Toque no exame que <b>já está pronto</b>.</p><div class="phone" id="ap"></div><div class="fb" id="fb" aria-live="polite"></div>`,
+ init(el){const ap=$('#ap',el);const top='<div class="apptop"><b>Meus exames</b><span class="selo">TREINO</span></div><p class="sub">Dados fictícios, só para aprender.</p>';
+  const lista=()=>{ap.innerHTML=top+`<button class="lin" data-e="a">Exame de sangue · <span style="color:#1B7F46">✔ pronto</span></button><button class="lin" data-e="b">Exame de urina · <span style="color:#1B7F46">✔ pronto</span></button><button class="lin" data-e="c">Raio-X · <span style="color:#B3261E">⏳ em análise</span></button>`;};
+  lista();
+  ap.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.v){lista();return;}
+   if(b.dataset.e==='c'){fbox('mid','<b>Esse ainda está em análise.</b> Volte outro dia. Procure um que esteja pronto.');return;}
+   if(b.dataset.e){ap.innerHTML=top+`<div class="res"><b>Resultado de exemplo</b><small>Documento fictício, só para treino.</small><small>Aqui apareceria o arquivo com o resultado.</small></div><button class="lin" data-v="1" style="text-align:center">‹ Voltar</button>`;
+    fbox('ok','<b>Muito bem!</b> O aplicativo mostra o resultado, mas quem explica o que ele quer dizer é a equipe de saúde. Em caso de dúvida, leve o exame para a consulta e pergunte.');setDone(true);}};}});
+
+function qrSvg(seed){let s=seed*7919+13;const r=()=>{s=(s*9301+49297)%233280;return s/233280;};const N=21;let d='';
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const fx=(x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);if(fx)continue;if(r()>.5)d+=`M${x} ${y}h1v1h-1z`;}
+ const f=(x,y)=>`<rect x="${x+.5}" y="${y+.5}" width="6" height="6" fill="none" stroke="#10233B" stroke-width="1"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#10233B"/>`;
+ return `<svg viewBox="0 0 21 21" class="qr" role="img" aria-label="QR Code de exemplo"><rect width="21" height="21" fill="#fff"/><path d="${d}" fill="#10233B"/>${f(0,0)}${f(14,0)}${f(0,14)}</svg>`;}
+
+R.qr=()=>{const cen=[
+ {leg:'Um cartaz na recepção da unidade de saúde, entregue pela equipe: <b>“Responda a nossa pesquisa”</b>.',link:'formulario.exemplo-saude.gov.br/pesquisa',abrir:true,fb:'O cartaz está dentro da unidade, foi entregue pela equipe e o endereço termina em .gov.br. Mesmo assim, você pode perguntar à equipe se ficar na dúvida.'},
+ {leg:'Um adesivo colado num poste na rua: <b>“Receba R$ 1.200 do governo. Escaneie!”</b>',link:'ganhe-dinheiro-facil.example/cpf',abrir:false,fb:'Prêmio fácil, desconhecido e pedindo CPF. O endereço não é de governo. Melhor não abrir.'},
+ {leg:'Uma mensagem de número desconhecido com um QR Code: <b>“Sua consulta foi cancelada. Escaneie para remarcar.”</b>',link:'remarca-ja.example/entrar',abrir:false,fb:'Mensagem de desconhecido, com pressa e pedindo login. Na dúvida, ligue para a unidade ou vá até lá.'}];
+ return{html:`<h2 class="q">Abrir ou não abrir?</h2><div id="qz"></div>`,
+ init(el){let i=0;const z=$('#qz',el);
+  const show=()=>{const c=cen[i];
+   z.innerHTML=`<p class="eyebrow">Situação ${i+1} de 3</p><p>${c.leg}</p>${qrSvg(i+3)}<div class="ctrl"><button class="btn" id="ap1">📷 Apontar a câmera</button></div><div id="lv"></div><div class="fb" id="fb" aria-live="polite"></div>`;
+   $('#ap1',z).onclick=function(){this.disabled=true;$('#lv',z).innerHTML=`<div class="prev"><small>O celular mostra o endereço antes de abrir:</small><br><b style="overflow-wrap:anywhere">${c.link}</b></div><div class="opts row2"><button class="opt ok" data-a="1">Abrir</button><button class="opt bad" data-a="0">Não abrir</button></div>`;
+    z.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const ok=(b.dataset.a==='1')===c.abrir;track(ok);z.querySelectorAll('[data-a]').forEach(x=>x.disabled=true);const last=i===cen.length-1;
+     fbox(ok?'ok':'mid',`<b>${ok?'Isso mesmo!':'Quase!'}</b> ${c.fb}<button class="btn" id="cn">${last?'Terminar':'Próxima situação'}</button>`);
+     $('#cn').onclick=()=>{if(last){z.innerHTML='<p class="cordel"><small>Lembre</small>Leia o endereço antes de abrir. Se vier com pressa, prêmio ou pedido de dados, não abra.</p>';setDone(true);}else{i++;show();}};$('#cn').focus();});};};
+  show();}};};
+
+/* ---------- conteúdo das missões ---------- */
+const zap=(de,txt)=>`<div class="zap"><div class="de">${de}</div>${txt}</div>`;
+const pg=(cls,url,rot,h,p,sm,btn)=>`<div class="pagina"><span class="rot">${rot}</span><div class="url">${url}</div><h3>${h}</h3><p>${p}</p>${btn?`<button class="fake" tabindex="-1">${btn}</button>`:''}<br><small>${sm}</small></div>`;
+const PAGS=pg('','curatotal-natural.example','Página A','SEGREDO que os médicos escondem!','Cure a diabetes em 7 dias com este chá. Milhares de curados!','Sem autor. Sem data.','COMPRE AGORA')+pg('','endereço-oficial.gov.br/saude (exemplo)','Página B','Diabetes: cuidados no dia a dia','Alimentação, atividade física e uso correto dos remédios. Procure a sua unidade de saúde.','Elaborado por serviço público de saúde. Atualizado em 2025.')+pg('','blog-da-vizinha.example','Página C','Minha tia fez e melhorou!','Ela parou o remédio e tomou só o chá. Compartilhe!','Sem data. Sem fonte.');
+
+const MISSOES=[
+{id:'m1',tr:'A',ic:'phone',t:'Conhecendo o celular',r:'Tocar, deslizar e aumentar a letra',min:8,eh:'Base instrumental, sem item direto da escala',
+ apr:['Deslizar e tocar nos ícones certos','Aumentar a letra para ler melhor','Diferenciar Wi-Fi de pacote de dados'],
+ steps:[
+ {t:'learn',eb:'Vamos começar',title:'Aqui você treina sem medo',body:'<p>Nada do que você fizer aqui estraga o celular. Não existe resposta feia e ninguém está avaliando você. Vamos treinar três gestos: <b>deslizar</b>, <b>tocar</b> e <b>aumentar a letra</b>.</p>'},
+ {t:'unlock'},{t:'icons'},{t:'font'},
+ {t:'quiz',q:'Qual destas formas de internet <b>não gasta</b> o seu pacote de dados?',opts:[{t:'Wi-Fi (internet da casa, de um amigo ou liberada em algum lugar)',ok:true,fb:'O Wi-Fi não gasta o seu pacote.'},{t:'Dados móveis (4G ou 5G)',fb:'Esse é o pacote do seu plano. Ele gasta.'},{t:'Ligação de telefone',fb:'Ligação não é internet.'}]}]},
+{id:'m2',tr:'A',ic:'search',t:'Digitar e pesquisar',r:'Achar informação de saúde na internet',min:8,eh:'Itens 2, 3 e 4 (onde procurar, busca eficaz, responder dúvidas)',
+ apr:['Escrever uma palavra na busca ou falar no microfone','Reconhecer o que é anúncio','Preferir resultado de endereço .gov.br'],
+ steps:[
+ {t:'learn',title:'Pesquisar é perguntar para a internet',body:'<p>Escreva uma palavra na barra de pesquisa ou fale no microfone 🎤. Palavras simples funcionam bem: <i>vacina</i>, <i>dengue</i>, <i>posto de saúde</i>.</p>'},
+ {t:'keyboard'},
+ {t:'quiz',q:'Apareceram estes resultados. Qual é um <b>anúncio</b>, ou seja, alguém pagou para aparecer?',ctx:'<div class="res"><span class="ad">Anúncio</span><b>Vacinas e vitaminas naturais, compre já</b><small>lojasaudetotal.example</small></div><div class="res"><b>Vacinação: calendário e locais</b><small>endereço-oficial.gov.br (exemplo)</small></div><div class="res"><b>Vacina milagrosa funciona mesmo?</b><small>blog-do-ze.example</small></div>',opts:[{t:'O primeiro, com o aviso “Anúncio”',ok:true,fb:'Anúncio costuma querer vender algo. Procure o aviso “Anúncio” ou “Patrocinado”.'},{t:'O segundo',fb:'Esse não tem aviso de anúncio.'},{t:'O terceiro',fb:'Esse é um blog, não um anúncio.'}]},
+ {t:'quiz',q:'Para saber <b>onde tomar vacina</b>, em qual resultado você confia mais?',ctx:'<div class="res"><span class="ad">Anúncio</span><b>Vacinas e vitaminas naturais, compre já</b><small>lojasaudetotal.example</small></div><div class="res"><b>Vacinação: calendário e locais</b><small>endereço-oficial.gov.br (exemplo)</small></div><div class="res"><b>Vacina milagrosa funciona mesmo?</b><small>blog-do-ze.example</small></div>',opts:[{t:'O de endereço .gov.br',ok:true,fb:'Endereço que termina em .gov.br é de órgão do governo.',},{t:'O anúncio',fb:'Quem anuncia quer vender.'},{t:'O blog',fb:'Blog é opinião de uma pessoa.'}],exp:'Mesmo assim, olhe a data da página.'}]},
+{id:'m3',tr:'A',ic:'heart',t:'Meu app de saúde',r:'Marcar consulta e ver exames (treino)',min:10,eh:'Itens 1, 2 e 5 (saber que existem, onde procurar, usar a informação)',
+ apr:['Marcar uma consulta pelo aplicativo','Abrir um exame e saber que a equipe explica o resultado','Combinar com a equipe como será chamado(a)'],
+ steps:[
+ {t:'learn',title:'O aplicativo ajuda, a equipe cuida',body:'<p>Muitas unidades usam aplicativos para marcar consulta, ver exames e vacinas. Vamos treinar em um <b>aplicativo de mentira</b>, feito só para aprender.</p><p>Os de verdade, como o <b>Meu SUS Digital</b> (antigo ConecteSUS) e o aplicativo da Prefeitura, funcionam de jeito parecido. A equipe da unidade pode ajudar você a instalar.</p>'},
+ {t:'agenda'},{t:'exames'},
+ {t:'quiz',q:'Você está na sala de espera usando o celular. Como <b>não perder a sua vez</b>?',opts:[{t:'Avisar a recepção ou o agente de saúde e perguntar como você será chamado(a)',ok:true,fb:'Combinar com a equipe resolve.'},{t:'Guardar o celular e nunca mais usar',fb:'Não precisa abrir mão do celular. Basta combinar com a equipe.'},{t:'Olhar só a tela e não prestar atenção em ninguém',fb:'Assim você pode perder a chamada.'}]}]},
+{id:'m4',tr:'A',ic:'qr',t:'QR Code e links',r:'Abrir só o que é de confiança',min:8,eh:'Itens 3 e 6 (busca eficaz e julgar se é confiável)',
+ apr:['Saber que o QR Code é uma porta para um endereço','Ler o endereço antes de abrir','Desconfiar de QR Code de desconhecido'],
+ steps:[
+ {t:'learn',title:'O QR Code é uma porta',body:'<p>O QR Code é aquele quadradinho cheio de pontos. Ao apontar a câmera, o celular mostra para <b>onde</b> ele leva. Como qualquer porta, você decide se entra.</p><p>A equipe do projeto também usa QR Code nas unidades para você responder pesquisas.</p>'},
+ {t:'qr'},
+ {t:'quiz',q:'Antes de abrir um link ou QR Code, o que fazer?',opts:[{t:'Ler o endereço e ver quem mandou',ok:true,fb:'Endereço de governo termina em .gov.br, e o remetente precisa ser alguém que você conhece.'},{t:'Abrir logo, que deve ser coisa boa',fb:'Golpe também parece coisa boa.'},{t:'Mandar para os amigos antes',fb:'Isso espalha o risco.'}]}]},
+{id:'m5',tr:'B',ic:'bubble',t:'Verdade ou boato?',r:'Reconhecer notícia falsa de saúde',min:10,eh:'Item 6 (julgar se é confiável)',
+ apr:['Notar urgência, milagre e segredo como sinais de alerta','Não repassar antes de conferir','Perguntar à equipe de saúde'],
+ steps:[
+ {t:'learn',title:'Três sinais de alerta',body:'<ul class="lista-p"><li><b>Pressa:</b> “repasse agora!”</li><li><b>Milagre:</b> “cura tudo”</li><li><b>Segredo:</b> “os médicos escondem”</li></ul><p>Se a mensagem tiver um desses sinais, pare e confira antes de acreditar ou repassar.</p>'},
+ {t:'cards',title:'Verdade ou boato?',intro:'Leia a mensagem e toque na resposta.',unit:'Mensagem',labels:[{k:'v',t:'Verdade',c:'ok'},{k:'b',t:'Boato',c:'bad'}],
+  items:[
+  {ctx:zap('Grupo da família','URGENTE! Passe para 10 pessoas: beber água morna com bicarbonato todo dia cura o câncer. Os médicos escondem isso!'),a:'b',fb:'Tem pressa, milagre e segredo, os três sinais. Nenhuma água com bicarbonato cura câncer.'},
+  {ctx:zap('Notícia lida no posto','O SUS oferece a vacina da gripe de graça nas campanhas anuais, para idosos e outros grupos prioritários.'),a:'v',fb:'É verdade. Pergunte na unidade quando é a campanha.'},
+  {ctx:zap('Áudio de um conhecido','Gripe e resfriado? Tome antibiótico sem receita que melhora rapidinho.'),a:'b',fb:'Gripe e resfriado vêm de vírus, e antibiótico é para bactérias. Tomar sem orientação faz mal.'},
+  {ctx:zap('Boletim da vizinhança','O mosquito da dengue se cria em água parada, até no pratinho da planta.'),a:'v',fb:'Verdade. Vire os pratinhos, tampe caixas e baldes.'},
+  {ctx:zap('Mensagem em cadeia','Esta mensagem já foi repassada milhares de vezes, então é verdade!'),a:'b',fb:'Muita gente repassando não prova nada. Boato também viaja rápido.'},
+  {ctx:zap('Vídeo recebido','Este chá milagroso substitui o remédio da pressão. Pode parar o remédio!'),a:'b',fb:'Nunca pare um remédio por conta própria. Converse antes com o médico ou a equipe.'}],
+  end:'<h2 class="q">Missão quase cumprida!</h2><p>Você olhou seis mensagens com olho de detetive.</p><p class="cordel"><small>Cordel do repasse</small>Mensagem que pede correria<br>pra todo mundo avisar,<br>pare, respire, confira<br>e só então vá passar.</p>'}]},
+{id:'m6',tr:'B',ic:'eye',t:'Detetive de fontes',r:'Achar páginas confiáveis',min:10,eh:'Item 6 (julgar se é confiável)',
+ apr:['Fazer as 4 perguntas do detetive','Achar pistas de página enganosa','Perguntar à equipe na dúvida'],
+ steps:[
+ {t:'learn',title:'As 4 perguntas do detetive',body:'<ol class="passos"><li><span><b>Quem fala?</b> Tem autor ou instituição?</span></li><li><span><b>Quando foi escrito?</b> Tem data recente?</span></li><li><span><b>Qual é o endereço?</b> Termina em .gov.br ou parece estranho?</span></li><li><span><b>Alguém quer vender algo?</b> Cuidado com “compre agora”.</span></li></ol>'},
+ {t:'quiz',q:'Você pesquisou <b>“chá que cura diabetes”</b>. Qual página parece mais confiável?',ctx:PAGS,opts:[{t:'Página A',fb:'Promete cura, quer vender e não mostra autor nem data.'},{t:'Página B',ok:true,fb:'Tem instituição, data, linguagem calma e manda procurar a unidade de saúde.'},{t:'Página C',fb:'É a opinião de uma pessoa e sugere parar o remédio. Perigoso.'}]},
+ {t:'multi',q:'Toque nas <b>pistas de que a Página A não é confiável</b>.',opts:[{t:'Promete curar em 7 dias',ok:true},{t:'Botão “Compre agora”',ok:true},{t:'Sem autor e sem data',ok:true},{t:'Diz que “os médicos escondem”',ok:true},{t:'Tem letras grandes',ok:false},{t:'Tem foto colorida',ok:false}],exp:'Pistas de golpe são a promessa de cura rápida, a venda, a falta de autor e data e o segredo.'},
+ {t:'quiz',q:'Ficou em dúvida se uma informação de saúde é boa. O que fazer?',opts:[{t:'Perguntar à equipe: agente de saúde, enfermeira, farmacêutico ou médico',ok:true,fb:'Quem cuida de você conhece o seu caso.'},{t:'Acreditar na página que apareceu primeiro',fb:'Aparecer primeiro não é sinal de verdade.'},{t:'Perguntar só no grupo de WhatsApp',fb:'No grupo também circula boato.'}]}]},
+{id:'m7',tr:'B',ic:'shield',t:'Golpe ou gente de bem?',r:'Mensagens que pedem código ou dinheiro',min:10,eh:'Itens 6 e 7 (julgar e ter confiança para decidir)',
+ apr:['Nunca passar senha ou código','Desconfiar de prêmio, pressa e ameaça','Ver quem manda a mensagem'],
+ steps:[
+ {t:'learn',title:'Três coisas que nunca se passa',body:'<ul class="lista-p"><li><b>Senha</b> do celular, do banco ou do gov.br</li><li><b>Código</b> que chega por SMS</li><li><b>Foto</b> de documento ou cartão</li></ul><p>Quem é de bem não pede isso por mensagem.</p>'},
+ {t:'cards',title:'Golpe ou gente de bem?',intro:'Leia a mensagem e decida.',unit:'Mensagem',labels:[{k:'g',t:'É golpe',c:'bad'},{k:'s',t:'Parece seguro',c:'ok'}],
+  items:[
+  {ctx:zap('SMS · número desconhecido','SUS: seu cadastro será BLOQUEADO hoje! Atualize agora: bit.ly/xxxx'),a:'g',fb:'Ameaça, pressa e link encurtado. Não clique.'},
+  {ctx:zap('WhatsApp · número desconhecido','Oi, sou da UAPS. Para confirmar sua consulta, me mande o código que chegou por SMS.'),a:'g',fb:'Código de SMS nunca se passa para ninguém. Ele abre a sua conta.'},
+  {ctx:zap('SMS · lembrete','Lembrete: sua consulta no posto é amanhã às 8h. Em caso de dúvida, procure a unidade.'),a:'s',fb:'Não tem link, não pede dado e manda procurar a unidade. Se ficar na dúvida, vá ou ligue lá.'},
+  {ctx:zap('WhatsApp · número desconhecido','Parabéns! Você ganhou um cartão do governo de R$ 1.500. Clique e receba!'),a:'g',fb:'Prêmio que você não pediu é isca de golpe.'},
+  {ctx:zap('Áudio · agente de saúde que você conhece','Oi, dona Maria, é a agente de saúde. A campanha de vacina começa na segunda, lá no posto.'),a:'s',fb:'Pessoa que você conhece, sem pedir dado e sem link. Dá para confirmar na unidade.'}],
+  end:'<h2 class="q">Boa!</h2><p class="cordel"><small>Cordel da desconfiança</small>Se pede código ou senha,<br>se promete um dinheirão,<br>desconfie, companheiro:<br>não clique, é um ladrão.</p>'}]},
+{id:'m8',tr:'B',ic:'lock',t:'Meus dados, meus direitos',r:'Privacidade e o direito de perguntar',min:12,eh:'Item 7 e dimensão crítica (privacidade vai além da escala)',
+ apr:['Separar dado que pode dar, que exige pergunta e que nunca se dá','Perguntar para quê servem os dados','Saber que pode recusar numa pesquisa'],
+ steps:[
+ {t:'learn',title:'Seus dados são seus',body:'<p>Dados são informações sobre você: nome, CPF, renda, doenças, fotos. A lei brasileira (LGPD) protege seus dados, e os de saúde são ainda mais sensíveis.</p><p>Vamos treinar um <b>semáforo</b>: 🟢 posso dar, 🟡 pergunto antes, 🔴 nunca dou.</p>'},
+ {t:'cards',title:'Semáforo dos dados',intro:'Para cada situação, escolha a cor.',unit:'Situação',labels:[{k:'v',t:'🟢 Posso dar',c:'ok'},{k:'a',t:'🟡 Pergunto antes',c:'mid'},{k:'r',t:'🔴 Nunca dou',c:'bad'}],
+  items:[
+  {ctx:'<p><b>Seu nome</b>, dito na recepção da unidade para marcar consulta.</p>',a:'v',fb:'É um dado básico, pedido por quem vai atender você.'},
+  {ctx:'<p><b>O código de 6 números</b> que chegou por SMS, pedido por alguém no WhatsApp.</p>',a:'r',fb:'Esse código abre a sua conta. Quem é de bem nunca pede.'},
+  {ctx:'<p><b>Sua renda familiar</b>, perguntada numa pesquisa.</p>',a:'a',fb:'Você pode perguntar: para que serve? Quem vai ver? Posso não responder? Em pesquisa, participar é voluntário.'},
+  {ctx:'<p><b>A senha</b> do seu celular ou do banco.</p>',a:'r',fb:'Senha é só sua. Não se passa nem para quem diz ser do banco.'},
+  {ctx:'<p><b>Foto do cartão do banco</b>, pedida por mensagem de desconhecido para “liberar benefício”.</p>',a:'r',fb:'Nenhum serviço sério pede foto de cartão por mensagem de desconhecido.'},
+  {ctx:'<p><b>Foto do seu exame</b>, para mandar no grupo da família.</p>',a:'a',fb:'Pode, se você quiser. Mas pense: grupos têm muita gente e a foto pode circular. Dado de saúde é sensível.'},
+  {ctx:'<p><b>Seu CPF</b>, para entrar no aplicativo oficial de saúde ou no gov.br.</p>',a:'a',fb:'Serviços oficiais pedem CPF. Confirme que o aplicativo é o oficial e foi baixado da loja do seu celular.'}],
+  end:'<h2 class="q">Bem pensado!</h2><p>Você separou o que dá, o que pergunta e o que nunca dá.</p>'},
+ {t:'quiz',q:'Uma pessoa com crachá da pesquisa pergunta a sua <b>renda</b> e você sente medo de perder algum benefício. O que você pode fazer?',opts:[{t:'Perguntar para que a informação será usada, quem vai ver e se pode não responder',ok:true,fb:'Em pesquisa a participação é voluntária e você pode desistir a qualquer momento, sem prejuízo no seu atendimento.'},{t:'Responder qualquer coisa só para a pessoa ir embora',fb:'Você não precisa responder o que não quiser. Pode dizer com educação que prefere não responder.'},{t:'Mostrar o número do cartão do benefício para provar',fb:'Nunca. Pesquisa séria não pede número de cartão nem senha.'}]},
+ {t:'learn',title:'Seus 3 direitos',body:'<ol class="passos"><li><span><b>Perguntar</b> para que servem os seus dados e quem vai ver.</span></li><li><span><b>Recusar</b> responder numa pesquisa, sem perder o seu atendimento.</span></li><li><span><b>Pedir ajuda</b> à equipe de saúde antes de baixar app ou mandar documento.</span></li></ol>'}]}
+];
+
+const GLOS=[['Aplicativo (app)','Programa que você instala no celular. Exemplo: o app para marcar consulta.'],['Link','Endereço que, ao tocar, leva a uma página. Leia antes de abrir.'],['QR Code','Quadradinho de pontos que a câmera lê e leva a um endereço.'],['Senha','Segredo só seu para entrar em contas. Nunca se passa.'],['Código de verificação','Número que chega por SMS para confirmar que é você. Nunca se passa para ninguém.'],['Wi-Fi','Internet sem usar o seu pacote de dados.'],['Dados móveis','A internet do seu plano de celular (4G ou 5G). Gasta pacote.'],['Baixar ou instalar','Colocar um aplicativo no celular. Use a loja oficial do celular.'],['Notificação','Aviso que aparece na tela do celular.'],['Print','Foto da tela. Serve para guardar um comprovante.'],['Golpe','Mensagem ou página feita para enganar e roubar dados ou dinheiro.'],['Boato (fake news)','Informação falsa que se espalha rápido, muitas vezes com pressa e medo.'],['Dado pessoal','Informação sobre você: nome, CPF, renda, saúde, foto.'],['LGPD','Lei que protege os dados das pessoas no Brasil.'],['.gov.br','Final de endereço de órgãos do governo. Ajuda a reconhecer fontes oficiais, mas confira sempre.'],['Meu SUS Digital','Aplicativo do SUS (antigo ConecteSUS) com informações de saúde da pessoa.']];
+
+/* ---------- telas ---------- */
+const hero=`<section class="hero"><div class="in"><h1>Navegante<br>Digital</h1><p>Laboratório para aprender a usar a saúde digital, sem pressa e sem medo.</p></div>
+<svg viewBox="0 0 700 190" role="img" aria-label="Jangada no mar com o sol nascendo"><circle cx="540" cy="120" r="54" fill="#FFB703" stroke="#10233B" stroke-width="4"/>${[0,1,2,3,4,5,6].map(i=>{const a=(-170+i*28)*Math.PI/180;return `<line x1="${540+66*Math.cos(a)}" y1="${120+66*Math.sin(a)}" x2="${540+88*Math.cos(a)}" y2="${120+88*Math.sin(a)}" stroke="#FFB703" stroke-width="6" stroke-linecap="round"/>`;}).join('')}
+<path d="M0 150Q40 134 80 150T160 150T240 150T320 150T400 150T480 150T560 150T640 150T720 150V190H0z" fill="#0A5A72"/><path d="M0 168Q40 154 80 168T160 168T240 168T320 168T400 168T480 168T560 168T640 168T720 168V190H0z" fill="#06485C"/>
+<g transform="translate(150 40)"><path d="M62 0v92" stroke="#10233B" stroke-width="5"/><path d="M66 4l60 78H66z" fill="#FFFDF6" stroke="#10233B" stroke-width="4" stroke-linejoin="round"/><path d="M58 18L20 82h38z" fill="#E85D2F" stroke="#10233B" stroke-width="4" stroke-linejoin="round"/><path d="M0 98h132l-14 22H16z" fill="#C98A3B" stroke="#10233B" stroke-width="4" stroke-linejoin="round"/></g></svg></section>`;
+
+function viewHome(){
+ const n=Object.keys(S.done).length;const prox=MISSOES.find(m=>!S.done[m.id]);
+ const trilha=(id,nome,sub)=>`<section class="trilha"><h2>${nome}</h2><p>${sub}</p><div class="lista">${MISSOES.filter(m=>m.tr===id).map(m=>{const i=MISSOES.indexOf(m)+1;const f=S.done[m.id];return `<button class="missao ${f?'feita':''}" data-act="open" data-id="${m.id}"><span class="num">${ico(m.ic)}</span><span><b>${i}. ${m.t}</b><span class="r">${m.r} · ${m.min} min</span></span><span class="ck" aria-label="${f?'Missão feita':'Missão por fazer'}">${f?'✓':''}</span></button>`;}).join('')}</div></section>`;
+ return hero+`<div class="wrap">
+ <div class="card"><p class="eyebrow">Um presente para você</p><p style="margin:0;font-weight:700">Obrigado por participar da nossa pesquisa e contribuir com a ciência! Este laboratório é o nosso agradecimento. Escolha uma missão, no seu ritmo. Aqui ninguém é avaliado: a gente só aprende junto.</p></div>
+ ${prox?`<button class="btn" data-act="open" data-id="${prox.id}">${n?'Continuar':'Começar'}: ${prox.t} ›</button>`:''}
+ ${trilha('A','Trilha 1 · Mãos na tela','Para usar o celular e a internet com segurança.')}
+ ${trilha('B','Trilha 2 · Olho aberto','Para saber o que é verdade, o que é golpe e o que é seu direito.')}
+ <div class="card"><p class="eyebrow">Seus cajus</p><div class="cajus" role="img" aria-label="${n} de ${MISSOES.length} cajus colhidos">${MISSOES.map(m=>caju(!S.done[m.id])).join('')}</div><p style="margin:8px 0 0">${n} de ${MISSOES.length} missões feitas</p><p class="cordel"><small>Cordel do navegante</small>Navegante que é esperto<br>confere sempre o endereço,<br>não passa senha a ninguém<br>e pergunta desde o começo.</p></div>
+ ${n===MISSOES.length?'<button class="btn" data-act="final">Ver o meu selo</button>':''}
+ <div class="dois"><button class="btn sec" data-act="glos">Palavras do mundo digital</button><button class="btn sec" data-act="team">Para a equipe</button></div>
+ <p class="rodape">Brinde de agradecimento a quem participou da pesquisa. Material educativo do PET-Saúde Digital, Unifor, GAT 2, Eixo 1, em parceria com a Secretaria Municipal de Saúde de Fortaleza. Não é um aplicativo oficial de saúde. O que você toca ou digita aqui não é salvo nem enviado.</p></div>`;
+}
+function viewMission(){
+ const m=M(S.mid),st=m.steps[S.step],r=R[st.t](st);const i=MISSOES.indexOf(m)+1;
+ tela.innerHTML=`<div class="wrap"><div class="mhead"><button class="link" data-act="home">‹ Voltar ao mapa</button><div class="dots" aria-hidden="true">${m.steps.map((_,k)=>`<i class="${k<S.step?'on':k===S.step?'now':''}"></i>`).join('')}</div></div>
+ <div class="card" id="leitura"><p class="eyebrow step">Missão ${i} · Passo ${S.step+1} de ${m.steps.length}</p>${r.html}</div></div>
+ <nav class="nav" aria-label="Navegação"><div class="in"><button class="btn sec" data-act="back">‹ Voltar</button><button class="btn" id="prox" data-act="next" disabled>Continuar ›</button></div></nav>`;
+ S.stepDone=false;r.init(tela);
+}
+function viewMDone(){
+ const m=M(S.mid),idx=MISSOES.indexOf(m),prox=MISSOES[idx+1],todas=Object.keys(S.done).length===MISSOES.length;
+ return `<div class="wrap"><div class="card centro" id="leitura"><div class="cajus" style="justify-content:center">${caju(false).replace('<svg','<svg style="width:90px;height:90px"')}</div><h2 class="q" style="margin-top:10px">Missão cumprida!</h2><p>Você colheu mais um caju em <b>${m.t}</b>.</p><p class="eyebrow" style="margin-top:14px">O que você aprendeu</p><ul class="lista-p" style="text-align:left">${m.apr.map(a=>`<li>${a}</li>`).join('')}</ul></div>
+ ${todas?'<button class="btn" data-act="final">Ver o meu selo</button>':prox?`<button class="btn" data-act="open" data-id="${prox.id}">Próxima missão: ${prox.t} ›</button>`:''}<button class="btn sec" data-act="home">Voltar ao mapa</button></div>`;
+}
+function viewFinal(){
+ return `<div class="wrap"><div class="card centro" id="leitura"><svg class="selo-final" viewBox="0 0 200 200" role="img" aria-label="Selo de Navegante Digital"><circle cx="100" cy="100" r="92" fill="#FFB703" stroke="#10233B" stroke-width="6"/><circle cx="100" cy="100" r="74" fill="#0B6E8A" stroke="#10233B" stroke-width="5"/><path d="M70 112h60l-7 11H77z" fill="#C98A3B" stroke="#10233B" stroke-width="3"/><path d="M100 66v46" stroke="#10233B" stroke-width="4"/><path d="M103 70l30 38h-30z" fill="#FFFDF6" stroke="#10233B" stroke-width="3"/><path d="M97 76l-20 32h20z" fill="#E85D2F" stroke="#10233B" stroke-width="3"/><text x="100" y="152" text-anchor="middle" font-family="Alfa Slab One,serif" font-size="15" fill="#fff">NAVEGANTE</text></svg>
+ <h2 class="q" style="margin-top:14px">Parabéns, Navegante Digital!</h2><p>Você terminou as 8 missões. Guarde estas 3 regras:</p>
+ <ol class="passos" style="text-align:left"><li><span><b>Pare e olhe a fonte.</b> Quem fala? Qual o endereço?</span></li><li><span><b>Nunca passe senha ou código</b> para ninguém.</span></li><li><span><b>Na dúvida, pergunte</b> à equipe de saúde.</span></li></ol></div>
+ <button class="btn" data-act="home">Voltar ao mapa</button><button class="btn sec" data-act="reset">Novo participante</button></div>`;
+}
+function viewGlos(){
+ return `<div class="wrap"><button class="link" data-act="home" style="align-self:flex-start">‹ Voltar ao mapa</button><div class="card" id="leitura"><p class="eyebrow">Cantinho das palavras</p><h2 class="q">Palavras do mundo digital</h2><p>Toque na palavra para ver o que ela quer dizer.</p>${GLOS.map(g=>`<details><summary>${g[0]}</summary><p>${g[1]}</p></details>`).join('')}</div><p class="rodape">Versão resumida para consulta rápida. O Glossário de TDICs da equipe é a referência completa.</p></div>`;
+}
+function viewTeam(){
+ const rows=MISSOES.map((m,i)=>{const s=S.stats[m.id];return `<tr><td>${i+1}. ${m.t}</td><td>${m.min} min</td><td>${m.eh}</td><td>${s?`${s.ok}/${s.n}`:'–'}</td></tr>`;}).join('');
+ return `<div class="wrap"><button class="link" data-act="home" style="align-self:flex-start">‹ Voltar ao mapa</button>
+ <div class="card"><p class="eyebrow">Para a equipe do projeto</p><h2 class="q">Como usar este laboratório</h2>
+ <ul class="lista-p"><li><b>Formato:</b> oficina de 30 a 40 minutos, em duplas ou com um mediador por tablet. Missões em qualquer ordem. Sugestão: 1 a 2 missões da Trilha 1 e 1 a 2 da Trilha 2 por encontro.</li><li><b>Mediação:</b> leia em voz alta quando preciso (botão Ouvir). Deixe a pessoa tocar. Pergunte “o que você acha?” antes de explicar.</li><li><b>Privacidade:</b> nada é salvo nem enviado. Em tablet compartilhado, use <i>Novo participante</i> ao trocar de pessoa.</li><li><b>Registro de observação sugerido:</b> hesitou? pediu ajuda? verbalizou dúvida ou medo? desistiu?</li></ul></div>
+ <div class="card"><p class="eyebrow">Cuidado metodológico</p><ul class="lista-p"><li>O laboratório é um <b>brinde de agradecimento</b>. Entregue depois da coleta pós-intervenção, para não influenciar os escores. As situações são análogas, e não iguais, às tarefas de busca.</li><li>Os aplicativos e domínios são fictícios ou genéricos. Atualize os exemplos conforme o aplicativo municipal vigente.</li><li>Revise o conteúdo com as preceptoras antes do uso em campo.</li></ul></div>
+ <div class="card"><p class="eyebrow">Missões e competências</p><div class="rolar"><table><thead><tr><th>Missão</th><th>Tempo</th><th>Relação com os itens da eHEALS-Br (7 itens)</th><th>Acertos de 1ª (sessão)</th></tr></thead><tbody>${rows}</tbody></table></div><p class="sub">A coluna de acertos vale só para esta sessão aberta e some ao recarregar. Não identifica ninguém.</p></div>
+ <button class="btn sec" data-act="reset">Novo participante (zerar)</button></div>`;
+}
+
+/* ---------- barra e navegação ---------- */
+function barraHtml(){return `<button class="marca" data-b="home" aria-label="Início, Navegante Digital">${caju(false).replace('<svg','<svg style="width:34px;height:34px"')}<span class="mn">Navegante</span></button>${falaOK?'<button class="tbtn" data-b="ouvir" aria-label="Ouvir o conteúdo em voz alta">🔊 Ouvir</button>':''}<button class="tbtn" data-b="menos" aria-label="Diminuir letra">A−</button><button class="tbtn" data-b="mais" aria-label="Aumentar letra">A+</button><button class="tbtn" data-b="hc" aria-pressed="${S.hc}">Contraste</button>`;}
+function aplica(){document.documentElement.style.fontSize=SIZES[S.size]+'%';document.documentElement.classList.toggle('hc',S.hc);barra.innerHTML=barraHtml();}
+barra.onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.dataset.b;
+ if(k==='home')go('home');
+ if(k==='ouvir'){const l=$('#leitura')||tela;say((l.innerText||'').replace(/\s+/g,' '));}
+ if(k==='menos'){S.size=Math.max(0,S.size-1);aplica();}
+ if(k==='mais'){S.size=Math.min(3,S.size+1);aplica();}
+ if(k==='hc'){S.hc=!S.hc;aplica();}};
+function go(screen,id){stopSay();S.screen=screen;if(id){S.mid=id;S.step=0;}render();try{window.scrollTo(0,0);}catch(e){}tela.focus({preventScroll:true});}
+function render(){
+ if(S.screen==='mission'){viewMission();return;}
+ const v={home:viewHome,mdone:viewMDone,final:viewFinal,glos:viewGlos,team:viewTeam}[S.screen];
+ tela.innerHTML=v();
+}
+tela.onclick=e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+ if(a==='open')go('mission',b.dataset.id);
+ if(a==='home')go('home');
+ if(a==='glos')go('glos');if(a==='team')go('team');if(a==='final')go('final');
+ if(a==='reset'){S.done={};S.stats={};S.mid=null;go('home');}
+ if(a==='back'){if(S.step>0){S.step--;stopSay();viewMission();try{window.scrollTo(0,0);}catch(err){}}else go('home');}
+ if(a==='next'){const m=M(S.mid);stopSay();if(S.step<m.steps.length-1){S.step++;viewMission();try{window.scrollTo(0,0);}catch(err){}}else{S.done[m.id]=true;go('mdone');}}};
+aplica();render();
+})();
+</script>
+</body>
+</html>
