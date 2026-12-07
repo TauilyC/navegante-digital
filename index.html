@@ -126,6 +126,13 @@ table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{border:2px soli
 .rolar{overflow-x:auto}
 .selo-final{width:190px;height:190px;margin:0 auto;display:block}
 .centro{text-align:center}
+a.btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;line-height:1.25}
+.opt.sel{background:var(--sol);color:var(--on-sol)}.opt.sel::after{content:" ✓"}
+.in-t{width:100%;min-height:56px;font:700 1.2rem var(--fonte);border:3px solid var(--linha);border-radius:12px;padding:8px 12px;background:var(--papel);color:var(--tinta);text-transform:uppercase;letter-spacing:.08em;margin:6px 0 12px}
+.eq{border:3px dashed var(--linha);border-radius:14px;padding:14px;margin-top:16px}
+.eq label{font-weight:700}
+.resp{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.resp li{border:3px solid var(--linha);border-radius:12px;padding:10px 12px;font-size:1rem}.resp li b{display:block}
 .lista-p{padding-left:1.2rem;margin:8px 0}.lista-p li{margin:6px 0}
 </style>
 <noscript><p style="padding:20px">Este laboratório precisa de JavaScript ligado para funcionar.</p></noscript>
@@ -355,6 +362,35 @@ const MISSOES=[
 
 const GLOS=[['Aplicativo (app)','Programa que você instala no celular. Exemplo: o app para marcar consulta.'],['Link','Endereço que, ao tocar, leva a uma página. Leia antes de abrir.'],['QR Code','Quadradinho de pontos que a câmera lê e leva a um endereço.'],['Senha','Segredo só seu para entrar em contas. Nunca se passa.'],['Código de verificação','Número que chega por SMS para confirmar que é você. Nunca se passa para ninguém.'],['Wi-Fi','Internet sem usar o seu pacote de dados.'],['Dados móveis','A internet do seu plano de celular (4G ou 5G). Gasta pacote.'],['Baixar ou instalar','Colocar um aplicativo no celular. Use a loja oficial do celular.'],['Notificação','Aviso que aparece na tela do celular.'],['Print','Foto da tela. Serve para guardar um comprovante.'],['Golpe','Mensagem ou página feita para enganar e roubar dados ou dinheiro.'],['Boato (fake news)','Informação falsa que se espalha rápido, muitas vezes com pressa e medo.'],['Dado pessoal','Informação sobre você: nome, CPF, renda, saúde, foto.'],['LGPD','Lei que protege os dados das pessoas no Brasil.'],['.gov.br','Final de endereço de órgãos do governo. Ajuda a reconhecer fontes oficiais, mas confira sempre.'],['Meu SUS Digital','Aplicativo do SUS (antigo ConecteSUS) com informações de saúde da pessoa.']];
 
+/* ---------- escala da pesquisa (eHEALS-Br) ---------- */
+const FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSdJGjcIfEApXLKsdEhojDvB-EHoQA2RhojVUG--k4lqTUHn3g/viewform',codigo:'569674939',itens:['1794189621','387295936','101961828','79241953','119314401','1155849499','1005936027']};
+const LIK=['Discordo totalmente','Discordo em parte','Não tenho certeza','Concordo em parte','Concordo totalmente'];
+const ITENS=['Eu sei que existem sites ou aplicativos com dicas de saúde.','Se eu precisar de um site ou aplicativo de saúde, sei onde procurá-lo.','Sei realizar uma busca eficaz por sites ou aplicativos de saúde.','Consigo utilizar a internet para responder às minhas próprias dúvidas de saúde.','Eu sei como usar as informações sobre saúde que encontro na internet para me ajudar.','Tenho capacidade para julgar se um site ou aplicativo de saúde é confiável ou não.','Tenho confiança suficiente para utilizar informações encontradas na internet quando preciso tomar uma decisão de saúde.'];
+const E={step:0,ans:[0,0,0,0,0,0,0],code:''};
+const prefillOk=()=>!!FORM.url&&FORM.itens.every(Boolean);
+function formUrl(){if(!FORM.url)return'';const q=['usp=pp_url'];
+ if(E.code&&FORM.codigo)q.push('entry.'+FORM.codigo+'='+encodeURIComponent(E.code));
+ E.ans.forEach((v,i)=>{if(v&&FORM.itens[i])q.push('entry.'+FORM.itens[i]+'='+encodeURIComponent(LIK[v-1]));});
+ return FORM.url+(FORM.url.includes('?')?'&':'?')+q.join('&');}
+function viewScale(){
+ const st=E.step;let corpo='',navE='',navD='';
+ if(st===0){
+  corpo=`<div class="card" id="leitura"><p class="eyebrow step">Pesquisa</p><h2 class="q">Sua opinião vale muito</h2><p>Vamos fazer 7 perguntas sobre o que você acha de usar a internet para cuidar da saúde. Não é prova. Não existe resposta certa.</p><ul class="lista-p"><li>Você só responde se quiser.</li><li>Suas respostas só são enviadas se você tocar em <b>Enviar</b> no formulário, depois de ler o Termo de Consentimento.</li><li>Este site, sozinho, não envia nada.</li></ul>
+  <div class="eq"><p class="eyebrow">Opcional</p><label for="e-code">Código do participante (só se a equipe lhe deu um)</label><input class="in-t" id="e-code" maxlength="8" autocomplete="off" inputmode="text" value="${E.code}"></div></div>`;
+  navE='Agora não';navD='<button class="btn" data-act="e-next">Quero responder ›</button>';
+ }else if(st<=7){
+  const i=st-1;
+  corpo=`<div class="card" id="leitura"><p class="eyebrow step">Pergunta ${st} de 7</p><h2 class="q">${ITENS[i]}</h2><p class="sub">Escolha a resposta que mais combina com você neste momento.</p><div class="opts" role="radiogroup" aria-label="Respostas">${LIK.map((l,k)=>`<button class="opt ${E.ans[i]===k+1?'sel':''}" role="radio" aria-checked="${E.ans[i]===k+1}" data-act="e-pick" data-v="${k+1}">${k+1} · ${l}</button>`).join('')}</div></div>`;
+  navE='‹ Voltar';navD=`<button class="btn" id="enext" data-act="e-next" ${E.ans[i]?'':'disabled'}>${st===7?'Terminar':'Continuar'} ›</button>`;
+ }else{
+  const url=formUrl();
+  corpo=`<div class="card" id="leitura"><p class="eyebrow step">Última etapa</p><h2 class="q">Obrigado! Falta só enviar</h2><p>Toque no botão amarelo. O formulário vai abrir com as suas respostas já marcadas. Leia o Termo, confira e toque em <b>Enviar</b>.</p><ul class="resp">${ITENS.map((t,i)=>`<li><b>${i+1}. ${t}</b>${E.ans[i]?`${E.ans[i]} · ${LIK[E.ans[i]-1]}`:'Sem resposta'} · <button class="link" style="min-height:40px;padding:0" data-act="e-goto" data-i="${i}">mudar</button></li>`).join('')}</ul>${url?'':'<div class="fb bad" style="margin-top:14px"><b>Formulário ainda não conectado.</b> Avise a equipe do projeto.</div>'}</div>`;
+  navE='‹ Voltar';navD=url?`<a class="btn" href="${url}" target="_blank" rel="noopener">Abrir o formulário ›</a>`:'<button class="btn" disabled>Abrir o formulário ›</button>';
+ }
+ return `<div class="wrap">${st===0?'<button class="link" data-act="home" style="align-self:flex-start">‹ Voltar ao mapa</button>':''}${corpo}</div><nav class="nav" aria-label="Navegação"><div class="in"><button class="btn sec" data-act="e-back">${navE}</button>${navD}</div></nav>`;
+}
+function scaleShow(keep){stopSay();tela.innerHTML=viewScale();if(!keep){try{window.scrollTo(0,0);}catch(e){}tela.focus({preventScroll:true});}else{const n=$('#enext');if(n&&!n.disabled)n.focus({preventScroll:true});}}
+
 /* ---------- telas ---------- */
 const hero=`<section class="hero"><div class="in"><h1>Navegante<br>Digital</h1><p>Laboratório para aprender a usar a saúde digital, sem pressa e sem medo.</p></div>
 <svg viewBox="0 0 700 190" role="img" aria-label="Jangada no mar com o sol nascendo"><circle cx="540" cy="120" r="54" fill="#FFB703" stroke="#10233B" stroke-width="4"/>${[0,1,2,3,4,5,6].map(i=>{const a=(-170+i*28)*Math.PI/180;return `<line x1="${540+66*Math.cos(a)}" y1="${120+66*Math.sin(a)}" x2="${540+88*Math.cos(a)}" y2="${120+88*Math.sin(a)}" stroke="#FFB703" stroke-width="6" stroke-linecap="round"/>`;}).join('')}
@@ -371,8 +407,9 @@ function viewHome(){
  ${trilha('B','Trilha 2 · Olho aberto','Para saber o que é verdade, o que é golpe e o que é seu direito.')}
  <div class="card"><p class="eyebrow">Seus cajus</p><div class="cajus" role="img" aria-label="${n} de ${MISSOES.length} cajus colhidos">${MISSOES.map(m=>caju(!S.done[m.id])).join('')}</div><p style="margin:8px 0 0">${n} de ${MISSOES.length} missões feitas</p><p class="cordel"><small>Cordel do navegante</small>Navegante que é esperto<br>confere sempre o endereço,<br>não passa senha a ninguém<br>e pergunta desde o começo.</p></div>
  ${n===MISSOES.length?'<button class="btn" data-act="final">Ver o meu selo</button>':''}
+ ${prefillOk()||!FORM.url?'<button class="btn sec" data-act="scale">Pesquisa: responder à escala</button>':`<a class="btn sec" href="${FORM.url}" target="_blank" rel="noopener">Pesquisa: responder à escala</a>`}
  <div class="dois" style="grid-template-columns:1fr"><button class="btn sec" data-act="glos">Palavras do mundo digital</button></div>
- <p class="rodape">Brinde de agradecimento a quem participou da pesquisa. Material educativo do PET-Saúde Digital, Unifor, GAT 2, Eixo 1, em parceria com a Secretaria Municipal de Saúde de Fortaleza. Não é um aplicativo oficial de saúde. O que você toca ou digita aqui não é salvo nem enviado.</p></div>`;
+ <p class="rodape">Brinde de agradecimento a quem participou da pesquisa. Material educativo do PET-Saúde Digital, Unifor, GAT 2, Eixo 1, em parceria com a Secretaria Municipal de Saúde de Fortaleza. Não é um aplicativo oficial de saúde. O que você toca ou digita nas missões não é salvo nem enviado. A escala da pesquisa só é enviada se você tocar em Enviar no formulário.</p></div>`;
 }
 function viewMission(){
  const m=M(S.mid),st=m.steps[S.step],r=R[st.t](st);const i=MISSOES.indexOf(m)+1;
@@ -408,16 +445,22 @@ barra.onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.da
 function go(screen,id){stopSay();S.screen=screen;if(id){S.mid=id;S.step=0;}render();try{window.scrollTo(0,0);}catch(e){}tela.focus({preventScroll:true});}
 function render(){
  if(S.screen==='mission'){viewMission();return;}
- const v={home:viewHome,mdone:viewMDone,final:viewFinal,glos:viewGlos}[S.screen];
+ const v={home:viewHome,mdone:viewMDone,final:viewFinal,glos:viewGlos,scale:viewScale}[S.screen];
  tela.innerHTML=v();
 }
 tela.onclick=e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
  if(a==='open')go('mission',b.dataset.id);
  if(a==='home')go('home');
+ if(a==='scale'){E.step=0;go('scale');}
+ if(a==='e-next'){E.step=Math.min(8,E.step+1);scaleShow();}
+ if(a==='e-back'){if(E.step>0){E.step--;scaleShow();}else go('home');}
+ if(a==='e-pick'){E.ans[E.step-1]=+b.dataset.v;scaleShow(true);}
+ if(a==='e-goto'){E.step=+b.dataset.i+1;scaleShow();}
  if(a==='glos')go('glos');if(a==='final')go('final');
- if(a==='reset'){S.done={};S.stats={};S.mid=null;go('home');}
+ if(a==='reset'){S.done={};S.stats={};S.mid=null;E.step=0;E.ans=[0,0,0,0,0,0,0];E.code='';go('home');}
  if(a==='back'){if(S.step>0){S.step--;stopSay();viewMission();try{window.scrollTo(0,0);}catch(err){}}else go('home');}
  if(a==='next'){const m=M(S.mid);stopSay();if(S.step<m.steps.length-1){S.step++;viewMission();try{window.scrollTo(0,0);}catch(err){}}else{S.done[m.id]=true;go('mdone');}}};
+tela.addEventListener('input',e=>{if(e.target.id==='e-code'){const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);E.code=v;if(e.target.value!==v)e.target.value=v;}});
 aplica();render();
 })();
 </script>
