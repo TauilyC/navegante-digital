@@ -286,33 +286,28 @@ const pg=(cls,url,rot,h,p,sm,btn)=>`<div class="pagina"><span class="rot">${rot}
 const PAGS=pg('','curatotal-natural.example','Página A','SEGREDO que os médicos escondem!','Cure a diabetes em 7 dias com este chá. Milhares de curados!','Sem autor. Sem data.','COMPRE AGORA')+pg('','endereço-oficial.gov.br/saude (exemplo)','Página B','Diabetes: cuidados no dia a dia','Alimentação, atividade física e uso correto dos remédios. Procure a sua unidade de saúde.','Elaborado por serviço público de saúde. Atualizado em 2025.')+pg('','blog-da-vizinha.example','Página C','Minha tia fez e melhorou!','Ela parou o remédio e tomou só o chá. Compartilhe!','Sem data. Sem fonte.');
 
 const MISSOES=[
-{id:'m1',tr:'A',ic:'phone',t:'Conhecendo o celular',r:'Tocar, deslizar e aumentar a letra',min:8,eh:'Base instrumental, sem item direto da escala',
- apr:['Deslizar e tocar nos ícones certos','Aumentar a letra para ler melhor','Diferenciar Wi-Fi de pacote de dados'],
+{id:'m1',tr:'A',ic:'phone',t:'Conhecendo o celular',r:'Tocar, deslizar e aumentar a letra',min:8,
  steps:[
  {t:'learn',eb:'Vamos começar',title:'Aqui você treina sem medo',body:'<p>Nada do que você fizer aqui estraga o celular. Não existe resposta feia e ninguém está avaliando você. Vamos treinar três gestos: <b>deslizar</b>, <b>tocar</b> e <b>aumentar a letra</b>.</p>'},
  {t:'unlock'},{t:'icons'},{t:'font'},
  {t:'quiz',q:'Qual destas formas de internet <b>não gasta</b> o seu pacote de dados?',opts:[{t:'Wi-Fi (internet da casa, de um amigo ou liberada em algum lugar)',ok:true,fb:'O Wi-Fi não gasta o seu pacote.'},{t:'Dados móveis (4G ou 5G)',fb:'Esse é o pacote do seu plano. Ele gasta.'},{t:'Ligação de telefone',fb:'Ligação não é internet.'}]}]},
-{id:'m2',tr:'A',ic:'search',t:'Digitar e pesquisar',r:'Achar informação de saúde na internet',min:8,eh:'Itens 2, 3 e 4 (onde procurar, busca eficaz, responder dúvidas)',
- apr:['Escrever uma palavra na busca ou falar no microfone','Reconhecer o que é anúncio','Preferir resultado de endereço .gov.br'],
+{id:'m2',tr:'A',ic:'search',t:'Digitar e pesquisar',r:'Achar informação de saúde na internet',min:8,
  steps:[
  {t:'learn',title:'Pesquisar é perguntar para a internet',body:'<p>Escreva uma palavra na barra de pesquisa ou fale no microfone 🎤. Palavras simples funcionam bem: <i>vacina</i>, <i>dengue</i>, <i>posto de saúde</i>.</p>'},
  {t:'keyboard'},
  {t:'quiz',q:'Apareceram estes resultados. Qual é um <b>anúncio</b>, ou seja, alguém pagou para aparecer?',ctx:'<div class="res"><span class="ad">Anúncio</span><b>Vacinas e vitaminas naturais, compre já</b><small>lojasaudetotal.example</small></div><div class="res"><b>Vacinação: calendário e locais</b><small>endereço-oficial.gov.br (exemplo)</small></div><div class="res"><b>Vacina milagrosa funciona mesmo?</b><small>blog-do-ze.example</small></div>',opts:[{t:'O primeiro, com o aviso “Anúncio”',ok:true,fb:'Anúncio costuma querer vender algo. Procure o aviso “Anúncio” ou “Patrocinado”.'},{t:'O segundo',fb:'Esse não tem aviso de anúncio.'},{t:'O terceiro',fb:'Esse é um blog, não um anúncio.'}]},
  {t:'quiz',q:'Para saber <b>onde tomar vacina</b>, em qual resultado você confia mais?',ctx:'<div class="res"><span class="ad">Anúncio</span><b>Vacinas e vitaminas naturais, compre já</b><small>lojasaudetotal.example</small></div><div class="res"><b>Vacinação: calendário e locais</b><small>endereço-oficial.gov.br (exemplo)</small></div><div class="res"><b>Vacina milagrosa funciona mesmo?</b><small>blog-do-ze.example</small></div>',opts:[{t:'O de endereço .gov.br',ok:true,fb:'Endereço que termina em .gov.br é de órgão do governo.',},{t:'O anúncio',fb:'Quem anuncia quer vender.'},{t:'O blog',fb:'Blog é opinião de uma pessoa.'}],exp:'Mesmo assim, olhe a data da página.'}]},
-{id:'m3',tr:'A',ic:'heart',t:'Meu app de saúde',r:'Marcar consulta e ver exames (treino)',min:10,eh:'Itens 1, 2 e 5 (saber que existem, onde procurar, usar a informação)',
- apr:['Marcar uma consulta pelo aplicativo','Abrir um exame e saber que a equipe explica o resultado','Combinar com a equipe como será chamado(a)'],
+{id:'m3',tr:'A',ic:'heart',t:'Meu app de saúde',r:'Marcar consulta e ver exames (treino)',min:10,
  steps:[
  {t:'learn',title:'O aplicativo ajuda, a equipe cuida',body:'<p>Muitas unidades usam aplicativos para marcar consulta, ver exames e vacinas. Vamos treinar em um <b>aplicativo de mentira</b>, feito só para aprender.</p><p>Os de verdade, como o <b>Meu SUS Digital</b> (antigo ConecteSUS) e o aplicativo da Prefeitura, funcionam de jeito parecido. A equipe da unidade pode ajudar você a instalar.</p>'},
  {t:'agenda'},{t:'exames'},
  {t:'quiz',q:'Você está na sala de espera usando o celular. Como <b>não perder a sua vez</b>?',opts:[{t:'Avisar a recepção ou o agente de saúde e perguntar como você será chamado(a)',ok:true,fb:'Combinar com a equipe resolve.'},{t:'Guardar o celular e nunca mais usar',fb:'Não precisa abrir mão do celular. Basta combinar com a equipe.'},{t:'Olhar só a tela e não prestar atenção em ninguém',fb:'Assim você pode perder a chamada.'}]}]},
-{id:'m4',tr:'A',ic:'qr',t:'QR Code e links',r:'Abrir só o que é de confiança',min:8,eh:'Itens 3 e 6 (busca eficaz e julgar se é confiável)',
- apr:['Saber que o QR Code é uma porta para um endereço','Ler o endereço antes de abrir','Desconfiar de QR Code de desconhecido'],
+{id:'m4',tr:'A',ic:'qr',t:'QR Code e links',r:'Abrir só o que é de confiança',min:8,
  steps:[
  {t:'learn',title:'O QR Code é uma porta',body:'<p>O QR Code é aquele quadradinho cheio de pontos. Ao apontar a câmera, o celular mostra para <b>onde</b> ele leva. Como qualquer porta, você decide se entra.</p><p>A equipe do projeto também usa QR Code nas unidades para você responder pesquisas.</p>'},
  {t:'qr'},
  {t:'quiz',q:'Antes de abrir um link ou QR Code, o que fazer?',opts:[{t:'Ler o endereço e ver quem mandou',ok:true,fb:'Endereço de governo termina em .gov.br, e o remetente precisa ser alguém que você conhece.'},{t:'Abrir logo, que deve ser coisa boa',fb:'Golpe também parece coisa boa.'},{t:'Mandar para os amigos antes',fb:'Isso espalha o risco.'}]}]},
-{id:'m5',tr:'B',ic:'bubble',t:'Verdade ou boato?',r:'Reconhecer notícia falsa de saúde',min:10,eh:'Item 6 (julgar se é confiável)',
- apr:['Notar urgência, milagre e segredo como sinais de alerta','Não repassar antes de conferir','Perguntar à equipe de saúde'],
+{id:'m5',tr:'B',ic:'bubble',t:'Verdade ou boato?',r:'Reconhecer notícia falsa de saúde',min:10,
  steps:[
  {t:'learn',title:'Três sinais de alerta',body:'<ul class="lista-p"><li><b>Pressa:</b> “repasse agora!”</li><li><b>Milagre:</b> “cura tudo”</li><li><b>Segredo:</b> “os médicos escondem”</li></ul><p>Se a mensagem tiver um desses sinais, pare e confira antes de acreditar ou repassar.</p>'},
  {t:'cards',title:'Verdade ou boato?',intro:'Leia a mensagem e toque na resposta.',unit:'Mensagem',labels:[{k:'v',t:'Verdade',c:'ok'},{k:'b',t:'Boato',c:'bad'}],
@@ -324,15 +319,13 @@ const MISSOES=[
   {ctx:zap('Mensagem em cadeia','Esta mensagem já foi repassada milhares de vezes, então é verdade!'),a:'b',fb:'Muita gente repassando não prova nada. Boato também viaja rápido.'},
   {ctx:zap('Vídeo recebido','Este chá milagroso substitui o remédio da pressão. Pode parar o remédio!'),a:'b',fb:'Nunca pare um remédio por conta própria. Converse antes com o médico ou a equipe.'}],
   end:'<h2 class="q">Missão quase cumprida!</h2><p>Você olhou seis mensagens com olho de detetive.</p><p class="cordel"><small>Cordel do repasse</small>Mensagem que pede correria<br>pra todo mundo avisar,<br>pare, respire, confira<br>e só então vá passar.</p>'}]},
-{id:'m6',tr:'B',ic:'eye',t:'Detetive de fontes',r:'Achar páginas confiáveis',min:10,eh:'Item 6 (julgar se é confiável)',
- apr:['Fazer as 4 perguntas do detetive','Achar pistas de página enganosa','Perguntar à equipe na dúvida'],
+{id:'m6',tr:'B',ic:'eye',t:'Detetive de fontes',r:'Achar páginas confiáveis',min:10,
  steps:[
  {t:'learn',title:'As 4 perguntas do detetive',body:'<ol class="passos"><li><span><b>Quem fala?</b> Tem autor ou instituição?</span></li><li><span><b>Quando foi escrito?</b> Tem data recente?</span></li><li><span><b>Qual é o endereço?</b> Termina em .gov.br ou parece estranho?</span></li><li><span><b>Alguém quer vender algo?</b> Cuidado com “compre agora”.</span></li></ol>'},
  {t:'quiz',q:'Você pesquisou <b>“chá que cura diabetes”</b>. Qual página parece mais confiável?',ctx:PAGS,opts:[{t:'Página A',fb:'Promete cura, quer vender e não mostra autor nem data.'},{t:'Página B',ok:true,fb:'Tem instituição, data, linguagem calma e manda procurar a unidade de saúde.'},{t:'Página C',fb:'É a opinião de uma pessoa e sugere parar o remédio. Perigoso.'}]},
  {t:'multi',q:'Toque nas <b>pistas de que a Página A não é confiável</b>.',opts:[{t:'Promete curar em 7 dias',ok:true},{t:'Botão “Compre agora”',ok:true},{t:'Sem autor e sem data',ok:true},{t:'Diz que “os médicos escondem”',ok:true},{t:'Tem letras grandes',ok:false},{t:'Tem foto colorida',ok:false}],exp:'Pistas de golpe são a promessa de cura rápida, a venda, a falta de autor e data e o segredo.'},
  {t:'quiz',q:'Ficou em dúvida se uma informação de saúde é boa. O que fazer?',opts:[{t:'Perguntar à equipe: agente de saúde, enfermeira, farmacêutico ou médico',ok:true,fb:'Quem cuida de você conhece o seu caso.'},{t:'Acreditar na página que apareceu primeiro',fb:'Aparecer primeiro não é sinal de verdade.'},{t:'Perguntar só no grupo de WhatsApp',fb:'No grupo também circula boato.'}]}]},
-{id:'m7',tr:'B',ic:'shield',t:'Golpe ou gente de bem?',r:'Mensagens que pedem código ou dinheiro',min:10,eh:'Itens 6 e 7 (julgar e ter confiança para decidir)',
- apr:['Nunca passar senha ou código','Desconfiar de prêmio, pressa e ameaça','Ver quem manda a mensagem'],
+{id:'m7',tr:'B',ic:'shield',t:'Golpe ou gente de bem?',r:'Mensagens que pedem código ou dinheiro',min:10,
  steps:[
  {t:'learn',title:'Três coisas que nunca se passa',body:'<ul class="lista-p"><li><b>Senha</b> do celular, do banco ou do gov.br</li><li><b>Código</b> que chega por SMS</li><li><b>Foto</b> de documento ou cartão</li></ul><p>Quem é de bem não pede isso por mensagem.</p>'},
  {t:'cards',title:'Golpe ou gente de bem?',intro:'Leia a mensagem e decida.',unit:'Mensagem',labels:[{k:'g',t:'É golpe',c:'bad'},{k:'s',t:'Parece seguro',c:'ok'}],
@@ -343,8 +336,7 @@ const MISSOES=[
   {ctx:zap('WhatsApp · número desconhecido','Parabéns! Você ganhou um cartão do governo de R$ 1.500. Clique e receba!'),a:'g',fb:'Prêmio que você não pediu é isca de golpe.'},
   {ctx:zap('Áudio · agente de saúde que você conhece','Oi, dona Maria, é a agente de saúde. A campanha de vacina começa na segunda, lá no posto.'),a:'s',fb:'Pessoa que você conhece, sem pedir dado e sem link. Dá para confirmar na unidade.'}],
   end:'<h2 class="q">Boa!</h2><p class="cordel"><small>Cordel da desconfiança</small>Se pede código ou senha,<br>se promete um dinheirão,<br>desconfie, companheiro:<br>não clique, é um ladrão.</p>'}]},
-{id:'m8',tr:'B',ic:'lock',t:'Meus dados, meus direitos',r:'Privacidade e o direito de perguntar',min:12,eh:'Item 7 e dimensão crítica (privacidade vai além da escala)',
- apr:['Separar dado que pode dar, que exige pergunta e que nunca se dá','Perguntar para quê servem os dados','Saber que pode recusar numa pesquisa'],
+{id:'m8',tr:'B',ic:'lock',t:'Meus dados, meus direitos',r:'Privacidade e o direito de perguntar',min:12,
  steps:[
  {t:'learn',title:'Seus dados são seus',body:'<p>Dados são informações sobre você: nome, CPF, renda, doenças, fotos. A lei brasileira (LGPD) protege seus dados, e os de saúde são ainda mais sensíveis.</p><p>Vamos treinar um <b>semáforo</b>: 🟢 posso dar, 🟡 pergunto antes, 🔴 nunca dou.</p>'},
  {t:'cards',title:'Semáforo dos dados',intro:'Para cada situação, escolha a cor.',unit:'Situação',labels:[{k:'v',t:'🟢 Posso dar',c:'ok'},{k:'a',t:'🟡 Pergunto antes',c:'mid'},{k:'r',t:'🔴 Nunca dou',c:'bad'}],
@@ -379,7 +371,7 @@ function viewHome(){
  ${trilha('B','Trilha 2 · Olho aberto','Para saber o que é verdade, o que é golpe e o que é seu direito.')}
  <div class="card"><p class="eyebrow">Seus cajus</p><div class="cajus" role="img" aria-label="${n} de ${MISSOES.length} cajus colhidos">${MISSOES.map(m=>caju(!S.done[m.id])).join('')}</div><p style="margin:8px 0 0">${n} de ${MISSOES.length} missões feitas</p><p class="cordel"><small>Cordel do navegante</small>Navegante que é esperto<br>confere sempre o endereço,<br>não passa senha a ninguém<br>e pergunta desde o começo.</p></div>
  ${n===MISSOES.length?'<button class="btn" data-act="final">Ver o meu selo</button>':''}
- <div class="dois"><button class="btn sec" data-act="glos">Palavras do mundo digital</button><button class="btn sec" data-act="team">Para a equipe</button></div>
+ <div class="dois" style="grid-template-columns:1fr"><button class="btn sec" data-act="glos">Palavras do mundo digital</button></div>
  <p class="rodape">Brinde de agradecimento a quem participou da pesquisa. Material educativo do PET-Saúde Digital, Unifor, GAT 2, Eixo 1, em parceria com a Secretaria Municipal de Saúde de Fortaleza. Não é um aplicativo oficial de saúde. O que você toca ou digita aqui não é salvo nem enviado.</p></div>`;
 }
 function viewMission(){
@@ -403,15 +395,6 @@ function viewFinal(){
 function viewGlos(){
  return `<div class="wrap"><button class="link" data-act="home" style="align-self:flex-start">‹ Voltar ao mapa</button><div class="card" id="leitura"><p class="eyebrow">Cantinho das palavras</p><h2 class="q">Palavras do mundo digital</h2><p>Toque na palavra para ver o que ela quer dizer.</p>${GLOS.map(g=>`<details><summary>${g[0]}</summary><p>${g[1]}</p></details>`).join('')}</div><p class="rodape">Versão resumida para consulta rápida. O Glossário de TDICs da equipe é a referência completa.</p></div>`;
 }
-function viewTeam(){
- const rows=MISSOES.map((m,i)=>{const s=S.stats[m.id];return `<tr><td>${i+1}. ${m.t}</td><td>${m.min} min</td><td>${m.eh}</td><td>${s?`${s.ok}/${s.n}`:'–'}</td></tr>`;}).join('');
- return `<div class="wrap"><button class="link" data-act="home" style="align-self:flex-start">‹ Voltar ao mapa</button>
- <div class="card"><p class="eyebrow">Para a equipe do projeto</p><h2 class="q">Como usar este laboratório</h2>
- <ul class="lista-p"><li><b>Formato:</b> oficina de 30 a 40 minutos, em duplas ou com um mediador por tablet. Missões em qualquer ordem. Sugestão: 1 a 2 missões da Trilha 1 e 1 a 2 da Trilha 2 por encontro.</li><li><b>Mediação:</b> leia em voz alta quando preciso (botão Ouvir). Deixe a pessoa tocar. Pergunte “o que você acha?” antes de explicar.</li><li><b>Privacidade:</b> nada é salvo nem enviado. Em tablet compartilhado, use <i>Novo participante</i> ao trocar de pessoa.</li><li><b>Registro de observação sugerido:</b> hesitou? pediu ajuda? verbalizou dúvida ou medo? desistiu?</li></ul></div>
- <div class="card"><p class="eyebrow">Cuidado metodológico</p><ul class="lista-p"><li>O laboratório é um <b>brinde de agradecimento</b>. Entregue depois da coleta pós-intervenção, para não influenciar os escores. As situações são análogas, e não iguais, às tarefas de busca.</li><li>Os aplicativos e domínios são fictícios ou genéricos. Atualize os exemplos conforme o aplicativo municipal vigente.</li><li>Revise o conteúdo com as preceptoras antes do uso em campo.</li></ul></div>
- <div class="card"><p class="eyebrow">Missões e competências</p><div class="rolar"><table><thead><tr><th>Missão</th><th>Tempo</th><th>Relação com os itens da eHEALS-Br (7 itens)</th><th>Acertos de 1ª (sessão)</th></tr></thead><tbody>${rows}</tbody></table></div><p class="sub">A coluna de acertos vale só para esta sessão aberta e some ao recarregar. Não identifica ninguém.</p></div>
- <button class="btn sec" data-act="reset">Novo participante (zerar)</button></div>`;
-}
 
 /* ---------- barra e navegação ---------- */
 function barraHtml(){return `<button class="marca" data-b="home" aria-label="Início, Navegante Digital">${caju(false).replace('<svg','<svg style="width:34px;height:34px"')}<span class="mn">Navegante</span></button>${falaOK?'<button class="tbtn" data-b="ouvir" aria-label="Ouvir o conteúdo em voz alta">🔊 Ouvir</button>':''}<button class="tbtn" data-b="menos" aria-label="Diminuir letra">A−</button><button class="tbtn" data-b="mais" aria-label="Aumentar letra">A+</button><button class="tbtn" data-b="hc" aria-pressed="${S.hc}">Contraste</button>`;}
@@ -425,13 +408,13 @@ barra.onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.da
 function go(screen,id){stopSay();S.screen=screen;if(id){S.mid=id;S.step=0;}render();try{window.scrollTo(0,0);}catch(e){}tela.focus({preventScroll:true});}
 function render(){
  if(S.screen==='mission'){viewMission();return;}
- const v={home:viewHome,mdone:viewMDone,final:viewFinal,glos:viewGlos,team:viewTeam}[S.screen];
+ const v={home:viewHome,mdone:viewMDone,final:viewFinal,glos:viewGlos}[S.screen];
  tela.innerHTML=v();
 }
 tela.onclick=e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
  if(a==='open')go('mission',b.dataset.id);
  if(a==='home')go('home');
- if(a==='glos')go('glos');if(a==='team')go('team');if(a==='final')go('final');
+ if(a==='glos')go('glos');if(a==='final')go('final');
  if(a==='reset'){S.done={};S.stats={};S.mid=null;go('home');}
  if(a==='back'){if(S.step>0){S.step--;stopSay();viewMission();try{window.scrollTo(0,0);}catch(err){}}else go('home');}
  if(a==='next'){const m=M(S.mid);stopSay();if(S.step<m.steps.length-1){S.step++;viewMission();try{window.scrollTo(0,0);}catch(err){}}else{S.done[m.id]=true;go('mdone');}}};
