@@ -158,14 +158,14 @@ const ico=k=>`<svg class="ico" viewBox="0 0 48 48" aria-hidden="true" fill="none
 const caju=(off)=>`<svg viewBox="0 0 48 48" class="${off?'off':''}" aria-hidden="true"><path d="M24 12c9 0 15 6 15 15s-6 15-15 15S9 36 9 27s6-15 15-15z" fill="#E85D2F" stroke="#10233B" stroke-width="3"/><path d="M26 10c3-6 10-7 14-3-1 5-7 8-14 3z" fill="#10233B"/><path d="M18 22c2-3 5-4 8-4" stroke="#FFB703" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`;
 
 /* ---------- estado ---------- */
-const S={screen:'home',mid:null,step:0,done:{},stats:{},size:0,hc:false,stepDone:false};
+const S={screen:'home',mid:null,step:0,done:{},stats:{},size:0,hc:false,stepDone:false,ok:{},miss:0};
 const SIZES=[100,115,130,150];
 const tela=$('#tela'),barra=$('#barra');
 const falaOK='speechSynthesis' in window;
 function say(t){try{if(!falaOK)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/pt[-_]BR/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
 function stopSay(){try{if(falaOK)speechSynthesis.cancel();}catch(e){}}
-function fbox(kind,html){const f=$('#fb');if(!f)return;f.className='fb '+kind;f.innerHTML=html;try{f.scrollIntoView({block:'nearest'});}catch(e){}}
-function setDone(v){S.stepDone=v;const p=$('#prox');if(p)p.disabled=!v;}
+function fbox(kind,html){const f=$('#fb');if(!f)return;if(kind==='mid'&&!S.stepDone&&!/id="cn"/.test(html)){S.miss++;if(S.miss>=3)html+='<button class="btn sec" data-act="skip" style="margin-top:10px">Não consegui. Seguir assim mesmo</button>';}f.className='fb '+kind;f.innerHTML=html;try{f.scrollIntoView({block:'nearest'});}catch(e){}}
+function setDone(v){S.stepDone=v;if(v)S.ok[S.mid+':'+S.step]=true;const p=$('#prox');if(p){p.disabled=!v;p.textContent=v?p.dataset.l:'Faça a atividade';}}
 function track(ok){const s=S.stats[S.mid]||(S.stats[S.mid]={n:0,ok:0});s.n++;if(ok)s.ok++;}
 const M=id=>MISSOES.find(m=>m.id===id);
 
@@ -236,7 +236,7 @@ R.keyboard=()=>{const alvo='VACINA';const rows=['QWERTYUIOP','ASDFGHJKL','ZXCVBN
   const draw=()=>{const prox=alvo.startsWith(v)?alvo[v.length]:'⌫';cp.innerHTML=`<span>${v||'<span style="opacity:.45">escreva aqui</span>'}</span><i class="cur"></i>`;
    kb.innerHTML=rows.map((r,ri)=>`<div class="r">${[...r].map(c=>`<button class="key ${c===prox?'next':''}" data-c="${c}">${c}</button>`).join('')}${ri===2?`<button class="key wide ${prox==='⌫'?'next':''}" data-c="⌫" aria-label="Apagar">⌫</button>`:''}</div>`).join('');
    bs.disabled=v!==alvo;};
-  kb.onclick=e=>{const b=e.target.closest('.key');if(!b)return;const c=b.dataset.c;if(c==='⌫')v=v.slice(0,-1);else if(v.length<12)v+=c;draw();};
+  kb.onclick=e=>{const b=e.target.closest('.key');if(!b)return;const c=b.dataset.c;if(c==='⌫')v=v.slice(0,-1);else if(v.length<12){const bom=alvo.startsWith(v)&&alvo[v.length]===c;v+=c;draw();if(!bom&&v!==alvo)fbox('mid','<b>Quase!</b> Essa não é a próxima letra. Toque na tecla <b>⌫</b> para apagar e siga a tecla amarela.');else if($('#fb'))fbox('','');return;}draw();};
   bs.onclick=()=>{fbox('ok','<b>Muito bem!</b> Foi assim que a busca começou. Dica: no celular de verdade, quase sempre há um microfone 🎤 ao lado da barra. Você pode <b>falar</b> a palavra em vez de digitar.');setDone(true);};
   draw();}};};
 
@@ -431,8 +431,9 @@ function viewMission(){
  const m=M(S.mid),st=m.steps[S.step],r=R[st.t](st);const i=MISSOES.indexOf(m)+1;
  tela.innerHTML=`<div class="wrap"><div class="mhead"><button class="link" data-act="home">‹ Voltar ao mapa</button><div class="dots" aria-hidden="true">${m.steps.map((_,k)=>`<i class="${k<S.step?'on':k===S.step?'now':''}"></i>`).join('')}</div></div>
  <div class="card" id="leitura"><p class="eyebrow step">Missão ${i} · Passo ${S.step+1} de ${m.steps.length}</p>${r.html}</div></div>
- <nav class="nav" aria-label="Navegação"><div class="in"><button class="btn sec" data-act="back">‹ Voltar</button><button class="btn" id="prox" data-act="next" disabled>${S.step===m.steps.length-1?'Concluir ✓':'Continuar ›'}</button></div></nav>`;
- S.stepDone=false;r.init(tela);
+ <nav class="nav" aria-label="Navegação"><div class="in"><button class="btn sec" data-act="back">‹ Voltar</button><button class="btn" id="prox" data-act="next" data-l="${S.step===m.steps.length-1?'Concluir ✓':'Continuar ›'}" disabled>Faça a atividade</button></div></nav>`;
+ S.stepDone=false;S.miss=0;r.init(tela);
+ if(!S.stepDone&&S.ok[S.mid+':'+S.step]){setDone(true);const e=$('#leitura .eyebrow.step');if(e)e.insertAdjacentHTML('afterend','<p class="sub" style="margin:0 0 8px">✓ Você já fez este passo. Pode seguir ou treinar de novo.</p>');}
 }
 function viewMDone(){
  const m=M(S.mid),idx=MISSOES.indexOf(m),prox=MISSOES.slice(idx+1).find(x=>!S.done[x.id])||MISSOES.find(x=>!S.done[x.id]),todas=Object.keys(S.done).length===MISSOES.length;
@@ -476,7 +477,8 @@ tela.onclick=e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return
  if(a==='e-pick'){E.ans[E.step-1]=+b.dataset.v;scaleShow(true);}
  if(a==='e-goto'){E.step=+b.dataset.i+1;scaleShow();}
  if(a==='glos')go('glos');if(a==='final')go('final');
- if(a==='reset'){S.done={};S.stats={};S.mid=null;E.step=0;E.ans=[0,0,0,0,0,0,0];E.code='';E.orig=origemInicial();go('home');}
+ if(a==='reset'){S.done={};S.ok={};S.stats={};S.mid=null;E.step=0;E.ans=[0,0,0,0,0,0,0];E.code='';E.orig=origemInicial();go('home');}
+ if(a==='skip'){setDone(true);const f=$('#fb');if(f){f.className='fb ok';f.innerHTML='<b>Tudo bem!</b> Cada pessoa aprende no seu ritmo. Pode seguir. A equipe da unidade ajuda a treinar depois.';}}
  if(a==='back'){if(S.step>0){S.step--;stopSay();viewMission();try{window.scrollTo(0,0);}catch(err){}}else go('home');}
  if(a==='next'){const m=M(S.mid);stopSay();if(S.step<m.steps.length-1){S.step++;viewMission();try{window.scrollTo(0,0);}catch(err){}}else{S.done[m.id]=true;go('mdone');}}};
 tela.addEventListener('input',e=>{if(e.target.id==='e-code'){const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);E.code=v;if(e.target.value!==v)e.target.value=v;}});
